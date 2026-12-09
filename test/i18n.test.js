@@ -4,16 +4,27 @@ const assert = require('assert')
 const root = path.join(__dirname, '..')
 const catalog = language => JSON.parse(fs.readFileSync(path.join(root, 'i18n', language + '.json'), 'utf8'))
 const en = catalog('en')
-const es = catalog('es')
-assert.deepStrictEqual(Object.keys(es).sort(), Object.keys(en).sort(), 'Spanish and English keys must match')
-for (const [key, value] of Object.entries(en)) {
-  const forms = item => typeof item === 'string' ? {other: item} : item
-  const english = forms(value)
-  const spanish = forms(es[key])
-  assert.ok(english.other && spanish.other, `missing other form: ${key}`)
-  const placeholders = text => (text.match(/%\d+/g) || []).sort()
-  for (const [form, text] of Object.entries(spanish)) {
-    assert.deepStrictEqual(placeholders(text), placeholders(english[form] || english.other), `placeholder mismatch: ${key}.${form}`)
+const pluralRules = require(path.join(process.env.OMARCHY_PATH || '/usr/share/omarchy', 'shell', 'Commons', 'Plural.js'))
+const languages = fs.readdirSync(path.join(root, 'i18n'))
+  .filter(file => file.endsWith('.json') && file !== 'en.json')
+  .map(file => file.slice(0, -5))
+for (const language of languages) {
+  const translated = catalog(language)
+  assert.deepStrictEqual(Object.keys(translated).sort(), Object.keys(en).sort(), `${language}: catalog keys must match English`)
+  for (const [key, value] of Object.entries(en)) {
+    const forms = item => typeof item === 'string' ? {other: item} : item
+    const english = forms(value)
+    const local = forms(translated[key])
+    assert.ok(english.other && local.other, `${language}: missing other form: ${key}`)
+    if (typeof value !== 'string') {
+      for (const category of pluralRules.categories(language)) {
+        assert.ok(local[category], `${language}: missing ${category} plural form: ${key}`)
+      }
+    }
+    const placeholders = text => (text.match(/%\d+/g) || []).sort()
+    for (const [form, text] of Object.entries(local)) {
+      assert.deepStrictEqual(placeholders(text), placeholders(english[form] || english.other), `${language}: placeholder mismatch: ${key}.${form}`)
+    }
   }
 }
 for (const file of ['Panel.qml', 'Service.qml']) {
