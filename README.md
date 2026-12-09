@@ -27,9 +27,10 @@ The default placement is on the left of the clock. Move it beside the indicators
 
 ## Languages
 
-Chime follows Omarchy's display language and includes English, French and Spanish
-catalogs. Regional variants such as `es-MX` fall back to Spanish; missing
-translations fall back to English. Some city and country descriptions come
+Chime follows Omarchy's display language and includes English, French,
+German, Italian, Portuguese (Portugal and Brazil), and Spanish catalogs.
+Regional variants such as `es-MX` fall back to Spanish; missing translations
+fall back to English. Some city and country descriptions come
 from the system time-zone database and may be in English. Omarchy's manifest
 setting labels are also in English.
 
