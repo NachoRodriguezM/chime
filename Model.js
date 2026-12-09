@@ -686,7 +686,7 @@ function newClock(tz) {
 // idle gets a segment, which is what makes the widget read as "something is
 // going on" at a glance.
 
-var ICON_CLOCK = "󰥔"      // nf-md-clock
+var ICON_CLOCK = "󰅐"      // nf-md-clock-outline
 var ICON_ALARM = "󰀠"      // nf-md-alarm
 var ICON_SNOOZE = "󰚎"     // nf-md-alarm_snooze
 var ICON_TIMER = "󰔟"      // nf-md-timer_sand
