@@ -14,7 +14,7 @@ state file.
 ## Install
 
 ```sh
-omarchy plugin add https://github.com/nousd/chime.git --enable
+omarchy plugin add https://github.com/NachoRodriguezM/chime.git --enable
 omarchy-shell chime layout split
 ```
 

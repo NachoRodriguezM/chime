@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -28,10 +29,10 @@ Panel {
   // the popout coordinator and switchPanelFrom both identify a panel by it.
   readonly property var barIdentity: hostWidget || root
 
-  readonly property color fg: bar ? bar.foreground : Color.foreground
+  readonly property color fg: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(fg, 1.45)
   readonly property color faint: Qt.darker(fg, 1.9)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   readonly property bool hour12: service ? service.hour12 : false
@@ -581,8 +582,8 @@ Panel {
             visible: root.editingAlarm !== ""
             width: parent.width
             implicitHeight: editorColumn.implicitHeight + Style.space(24)
-            color: Style.normalFillFor(root.fg, Color.accent)
-            borderSpec: Border.controlSpec("normal", root.fg, Color.accent)
+            color: Style.normalFillFor(root.fg, Commons.Color.accent)
+            borderSpec: Border.controlSpec("normal", root.fg, Commons.Color.accent)
             radius: Style.cornerRadius
 
             Column {
@@ -1060,7 +1061,7 @@ Panel {
 
     hasCursor: isCursor
     foreground: root.fg
-    fill: Style.hoverFillFor(root.fg, Color.accent)
+    fill: Style.hoverFillFor(root.fg, Commons.Color.accent)
     implicitHeight: alarmContent.implicitHeight + Style.space(12)
 
     MouseArea {
@@ -1165,7 +1166,7 @@ Panel {
 
     hasCursor: isCursor
     foreground: root.fg
-    fill: Style.hoverFillFor(root.fg, Color.accent)
+    fill: Style.hoverFillFor(root.fg, Commons.Color.accent)
     implicitHeight: clockContent.implicitHeight + Style.space(12)
 
     MouseArea {
@@ -1331,7 +1332,7 @@ Panel {
 
     hasCursor: isCursor
     foreground: root.fg
-    fill: Style.hoverFillFor(root.fg, Color.accent)
+    fill: Style.hoverFillFor(root.fg, Commons.Color.accent)
     implicitHeight: timerContent.implicitHeight + Style.space(14)
 
     MouseArea {
@@ -1442,7 +1443,7 @@ Panel {
           width: Math.round(parent.width * (trow.modelData.done ? 1 : trow.progress))
           height: parent.height
           radius: parent.radius
-          color: Style.selectedStateColor(root.fg, Color.accent)
+          color: Style.selectedStateColor(root.fg, Commons.Color.accent)
           opacity: trow.modelData.done ? 0.4 : 1
 
           // Only while on screen: the panel's tree stays loaded when closed,

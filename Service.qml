@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -1022,12 +1023,12 @@ Item {
           right: true
         }
 
-        readonly property color fg: Color.menu.text
+        readonly property color fg: Commons.Color.menu.text
         readonly property string fontFamily: Style.font.family
 
         Rectangle {
           anchors.fill: parent
-          color: Color.menu.scrim
+          color: Commons.Color.menu.scrim
         }
 
         Item {
@@ -1052,8 +1053,8 @@ Item {
           width: Math.min(Style.space(420), parent.width - Style.gapsOut * 4)
           height: ringColumn.implicitHeight + contentTopInset + contentBottomInset
           radius: Style.cornerRadius
-          color: Color.menu.background
-          borderSpec: Border.surfaceSpec("menu", "border", Color.menu.border, Math.max(1, Style.space(2)))
+          color: Commons.Color.menu.background
+          borderSpec: Border.surfaceSpec("menu", "border", Commons.Color.menu.border, Math.max(1, Style.space(2)))
           padding: Style.space(26)
 
           MouseArea { anchors.fill: parent; onClicked: {} }

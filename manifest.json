@@ -20,7 +20,7 @@
     "description": "Alarm, world clock, timer, stopwatch",
     "category": "Time",
     "allowMultiple": false,
-    "defaultSection": "center",
+    "defaultSection": "centerEnd",
     "defaults": {
       "alwaysShow": false,
       "showNextAlarm": true,
