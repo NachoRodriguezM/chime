@@ -3,7 +3,7 @@
 Alarms, world clocks, timers and a stopwatch for the Omarchy bar — and they
 stay in the bar while they matter. A running timer counts down next to the
 clock, the stopwatch ticks there, the next alarm shows its time, and every
-pinned city shows what time it is over there. The idle icon stays visible. No daemons, no downloads,
+pinned city shows what time it is over there. Hover over the clock to reveal the idle icon. No daemons, no downloads,
 no network: one Quickshell service inside the shell you already run, plus a
 state file.
 
@@ -15,7 +15,7 @@ state file.
 omarchy plugin add https://github.com/NachoRodriguezM/chime.git --enable
 ```
 
-Move the widget with `omarchy bar move`.
+The widget should sit immediately after the clock. Move it with `omarchy bar move io.github.nachorodriguezm.chime --section centerEnd --index 0`.
 
 ## Use
 
