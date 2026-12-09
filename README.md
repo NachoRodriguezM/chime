@@ -9,6 +9,14 @@ state file.
 
 ![Chime panel](preview.png)
 
+## About this fork
+
+This is a fork of [nousd/chime](https://github.com/nousd/chime). The original
+plugin had compatibility issues with Omarchy 4.5 and 4.6, and the upstream
+repository had not been updated to address them when this fork was created.
+This fork updates Chime for the newer Omarchy shell and Qt 6.12, including its
+plugin API, bar placement, and color references.
+
 ## Install
 
 ```sh
