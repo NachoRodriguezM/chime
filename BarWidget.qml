@@ -106,14 +106,10 @@ BarWidget {
     text: root.vertical ? "" : root.label
     labelVisible: !root.vertical
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
-    // As a glyph it is indicator-sized in an indicator-sized slot, so it
-    // lines up with the hidden indicators it sits among.
-    fontSize: root.showsIcon ? Style.font.caption : Style.font.body
-    fixedWidth: root.showsIcon && !root.vertical ? Style.bar.statusSlot : -1
+    fontSize: Style.font.body
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
     horizontalMargin: root.showsIcon ? 5 : 8.5
     active: root.showsRing
-    dimmed: root.showsIcon
     tooltipText: "Chime"
 
     onPressed: function(buttonCode) {
