@@ -116,36 +116,8 @@ BarWidget {
     return out
   }
 
-  // The same peek the built-in indicators use: the center section is hovered
-  // and no keyboard-summoned panel has asked for the reveal to stay down.
-  // A passive hover zone extends toward the clock, like the built-in
-  // indicators' hidden block. Keep it alive while the widget has zero width.
-  property bool hoverHeld: false
-  readonly property bool centerRevealed: hoverHeld
-
-  Timer {
-    id: hoverHide
-    interval: 400
-    onTriggered: root.hoverHeld = false
-  }
-
-  Item {
-    z: -1
-    x: root.vertical ? 0 : -Style.space(180)
-    y: root.vertical ? -Style.space(180) : 0
-    width: root.vertical ? root.barSize : root.width + Style.space(180)
-    height: root.vertical ? root.height + Style.space(180) : root.barSize
-    HoverHandler {
-      onHoveredChanged: {
-        if (hovered) {
-          hoverHide.stop()
-          root.hoverHeld = true
-        } else {
-          hoverHide.restart()
-        }
-      }
-    }
-  }
+  // The shell does not expose its indicator hover state to plugins.
+  readonly property bool centerRevealed: true
 
   // What this instance paints: the idle glyph or the live readout. The idle
   // half of a split never shows the readout; while its panel is open it keeps

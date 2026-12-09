@@ -3,7 +3,7 @@
 Alarms, world clocks, timers and a stopwatch for the Omarchy bar — and they
 stay in the bar while they matter. A running timer counts down next to the
 clock, the stopwatch ticks there, the next alarm shows its time, and every
-pinned city shows what time it is over there. Hover over the clock to reveal the idle icon. No daemons, no downloads,
+pinned city shows what time it is over there. The idle icon remains visible because the shell does not expose indicator hover state to plugins. No daemons, no downloads,
 no network: one Quickshell service inside the shell you already run, plus a
 state file.
 
