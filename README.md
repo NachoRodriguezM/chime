@@ -25,6 +25,13 @@ omarchy plugin add https://github.com/NachoRodriguezM/chime.git --enable
 
 The default placement is on the left of the clock. Move it beside the indicators with `omarchy bar move io.github.nachorodriguezm.chime --section centerBegin --after omarchy.indicators`.
 
+## Languages
+
+Chime follows Omarchy's display language for its main panel controls, with
+English and Spanish catalogs. Translation is still in progress: some alarm,
+timer and world-clock details, notifications, and settings remain in English.
+Missing translations fall back to English.
+
 ## Use
 
 Click the clock icon to open the panel (or

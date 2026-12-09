@@ -46,3 +46,4 @@ filtered=$(grep -vE "Unqualified access|missing-property|QProcess::ExitStatus|Ty
 
 command -v node >/dev/null || fail "node not found; the model tests did not run"
 node "$here/test/model.test.js"
+node "$here/test/i18n.test.js"

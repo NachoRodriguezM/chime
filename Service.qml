@@ -26,6 +26,8 @@ import "Model.js" as Model
 Item {
   id: root
 
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
   // Injected by the shell host.
   property var shell: null
 
@@ -709,7 +711,7 @@ Item {
   readonly property string ringTitle: ringing && ringing.events.length > 0
     ? (ringing.events.length === 1 ? ringing.events[0].title : ringing.events.length + " things are due")
     : ""
-  readonly property string snoozeLabel: ringHasAlarm && ringHasTimer ? "Snooze"
+  readonly property string snoozeLabel: ringHasAlarm && ringHasTimer ? strings.t("ui.snooze")
     : ringHasAlarm ? "Snooze " + snoozeMinutes + " min"
     : "+" + Math.round(Model.TIMER_EXTEND_MS / 60000) + " min"
 
@@ -1024,7 +1026,7 @@ Item {
               }
 
               Button {
-                text: "Stop"
+                text: strings.t("ui.stop")
                 bordered: true
                 selected: true
                 foreground: ringWindow.fg
@@ -1039,7 +1041,7 @@ Item {
               textFormat: Text.PlainText
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
-              text: "Enter or Esc stops  ·  S snoozes"
+              text: strings.t("ui.enter_or_esc_stops_s_snoozes")
               color: Qt.darker(ringWindow.fg, 1.9)
               font.family: ringWindow.fontFamily
               font.pixelSize: Style.font.caption

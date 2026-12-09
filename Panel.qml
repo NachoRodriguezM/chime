@@ -18,6 +18,8 @@ import "Model.js" as Model
 // anchor against, plus the plugin's service singleton that holds the state.
 Panel {
   id: root
+
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   moduleName: "io.github.nachorodriguezm.chime"
   manageIpc: false
 
@@ -67,11 +69,27 @@ Panel {
 
   property string tab: "alarm"
   readonly property var tabs: [
-    { value: "alarm", label: "Alarm", icon: Model.ICON_ALARM },
-    { value: "world", label: "World", icon: Model.ICON_WORLD },
-    { value: "timer", label: "Timer", icon: Model.ICON_TIMER },
-    { value: "stopwatch", label: "Stopwatch", icon: Model.ICON_STOPWATCH }
+    { value: "alarm", label: strings.t("ui.alarm"), icon: Model.ICON_ALARM },
+    { value: "world", label: strings.t("ui.world"), icon: Model.ICON_WORLD },
+    { value: "timer", label: strings.t("ui.timer"), icon: Model.ICON_TIMER },
+    { value: "stopwatch", label: strings.t("ui.stopwatch"), icon: Model.ICON_STOPWATCH }
   ]
+
+  function dayName(day) {
+    return Qt.locale(Commons.I18n.formatLocale).dayName(day === 0 ? 7 : day, Locale.ShortFormat)
+  }
+
+  function daysLabel(days) {
+    var list = Model.normalizeDays(days)
+    if (list.length === 0) return strings.t("calendar.once")
+    if (list.length === 7) return strings.t("calendar.every_day")
+    if (list.join(",") === "1,2,3,4,5") return strings.t("calendar.weekdays")
+    if (list.join(",") === "0,6") return strings.t("calendar.weekends")
+    var names = []
+    for (var i = 0; i < Model.WEEK_ORDER.length; i++)
+      if (list.indexOf(Model.WEEK_ORDER[i]) !== -1) names.push(dayName(Model.WEEK_ORDER[i]))
+    return names.join(", ")
+  }
 
   // ---- Cursor: a row index within the list of the current tab.
   property int cursor: -1
@@ -233,14 +251,14 @@ Panel {
     if (!service) return
     var t = Model.parseTime(timeField.text)
     if (!t) {
-      alarmError = root.hour12 ? "Enter a time like 730 pm" : "Enter a time like 0730"
+      alarmError = root.hour12 ? strings.t("ui.enter_a_time_like_730_pm") : strings.t("ui.enter_a_time_like_0730")
       return
     }
     var ok = editingAlarm === "new"
       ? service.addAlarm(t.hour, t.minute, labelField.text, editDays) !== ""
       : service.updateAlarm(editingAlarm, t.hour, t.minute, labelField.text, editDays)
     if (!ok) {
-      alarmError = "Could not save the alarm"
+      alarmError = strings.t("ui.could_not_save_the_alarm")
       return
     }
     cancelAlarmEditor()
@@ -268,18 +286,18 @@ Panel {
 
   function startPreset(minutes) {
     if (!service) return
-    timerError = service.startTimer(Number(minutes) * 60 * 1000, "") ? "" : "Too many timers"
+    timerError = service.startTimer(Number(minutes) * 60 * 1000, "") ? "" : strings.t("ui.too_many_timers")
   }
 
   function commitCustomTimer() {
     if (!service) return
     var ms = Model.parseDuration(customField.text)
     if (!ms) {
-      timerError = "Try 5, 90s, 1h30m or 12:30"
+      timerError = strings.t("ui.try_5_90s_1h30m_or_12_30")
       return
     }
     if (!service.startTimer(ms, timerLabelField.text)) {
-      timerError = "Too many timers"
+      timerError = strings.t("ui.too_many_timers")
       return
     }
     customField.text = ""
@@ -486,7 +504,7 @@ Panel {
             Button {
               id: snoozeButton
               anchors.verticalCenter: parent.verticalCenter
-              text: root.service ? root.service.snoozeLabel : "Snooze"
+              text: root.service ? root.service.snoozeLabel : strings.t("ui.snooze")
               bordered: true
               foreground: root.fg
               fontFamily: root.fontFamily
@@ -497,7 +515,7 @@ Panel {
             Button {
               id: stopButton
               anchors.verticalCenter: parent.verticalCenter
-              text: "Stop"
+              text: strings.t("ui.stop")
               bordered: true
               selected: true
               foreground: root.fg
@@ -514,7 +532,7 @@ Panel {
           textFormat: Text.PlainText
           visible: !root.service
           width: parent.width
-          text: "Chime's service is not loaded, so nothing here will work. Check `qs log` for the error."
+          text: strings.t("ui.chime_s_service_is_not_loaded_so_nothing_here_wi")
           color: root.urgent
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
@@ -571,7 +589,7 @@ Panel {
             textFormat: Text.PlainText
             visible: root.alarms.length === 0 && root.editingAlarm === ""
             width: parent.width
-            text: "No alarms. The next one shows in the bar until it rings."
+            text: strings.t("ui.no_alarms_the_next_one_shows_in_the_bar_until_it")
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
@@ -634,7 +652,7 @@ Panel {
                 TextField {
                   id: labelField
                   width: parent.width - timeField.width - parent.spacing
-                  placeholderText: "Label (optional)"
+                  placeholderText: strings.t("ui.label_optional")
                   foreground: root.fg
                   font.family: root.fontFamily
                   Keys.onPressed: function(event) { root.editorKey(event, timeField) }
@@ -648,7 +666,7 @@ Panel {
                   textFormat: Text.PlainText
                   anchors.verticalCenter: parent.verticalCenter
                   rightPadding: Style.space(6)
-                  text: "REPEAT"
+                  text: strings.t("ui.repeat")
                   color: root.faint
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.caption
@@ -662,7 +680,7 @@ Panel {
                   Button {
                     required property int index
                     readonly property int day: Model.WEEK_ORDER[index]
-                    text: Model.WEEK_LETTERS[index]
+                    text: root.dayName(day).charAt(0).toLocaleUpperCase()
                     bordered: true
                     selected: root.editDays.indexOf(day) !== -1
                     foreground: root.fg
@@ -670,7 +688,7 @@ Panel {
                     fontSize: Style.font.bodySmall
                     horizontalPadding: Style.space(7)
                     verticalPadding: Style.space(2)
-                    tooltipText: Model.DAY_SHORT[day]
+                    tooltipText: root.dayName(day)
                     onClicked: root.toggleEditDay(day)
                   }
                 }
@@ -679,7 +697,7 @@ Panel {
                   textFormat: Text.PlainText
                   anchors.verticalCenter: parent.verticalCenter
                   leftPadding: Style.space(6)
-                  text: Model.daysLabel(root.editDays)
+                  text: root.daysLabel(root.editDays)
                   color: root.dim
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.caption
@@ -701,7 +719,7 @@ Panel {
                 spacing: Style.space(8)
 
                 Button {
-                  text: root.editingAlarm === "new" ? "Add alarm" : "Save"
+                  text: root.editingAlarm === "new" ? strings.t("ui.add_alarm") : strings.t("ui.save")
                   bordered: true
                   selected: true
                   foreground: root.fg
@@ -710,7 +728,7 @@ Panel {
                 }
 
                 Button {
-                  text: "Cancel"
+                  text: strings.t("ui.cancel")
                   bordered: true
                   foreground: root.fg
                   fontFamily: root.fontFamily
@@ -723,7 +741,7 @@ Panel {
           Button {
             visible: root.editingAlarm === ""
             iconText: Model.ICON_PLUS
-            text: "Add alarm"
+            text: strings.t("ui.add_alarm")
             bordered: true
             foreground: root.fg
             fontFamily: root.fontFamily
@@ -748,9 +766,9 @@ Panel {
               showLabel: false
               options: root.service ? root.service.zoneOptions : []
               value: ""
-              triggerLabel: "Add a city or time zone"
-              placeholderText: "Search by city, country or zone"
-              emptyText: root.service && root.service.zonesLoaded ? "No matches" : "Loading time zones…"
+              triggerLabel: strings.t("ui.add_a_city_or_time_zone")
+              placeholderText: strings.t("ui.search_by_city_country_or_zone")
+              emptyText: root.service && root.service.zonesLoaded ? strings.t("ui.no_matches") : strings.t("ui.loading_time_zones")
               foreground: root.fg
               fontFamily: root.fontFamily
               onPopupOpenChanged: if (!popupOpen) root.pickerClosedAt = Date.now()
@@ -814,7 +832,7 @@ Panel {
               textFormat: Text.PlainText
               visible: root.clocks.length === 0
               width: parent.width
-              text: "No world clocks yet. Pinned cities show their time in the bar."
+              text: strings.t("ui.no_world_clocks_yet_pinned_cities_show_their_tim")
               color: root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
@@ -859,7 +877,7 @@ Panel {
             TextField {
               id: customField
               width: Style.space(170)
-              placeholderText: "Custom: 1h30m, 90s, 12:30"
+              placeholderText: strings.t("ui.custom_1h30m_90s_12_30")
               foreground: root.fg
               font.family: root.fontFamily
               Keys.onPressed: function(event) { root.timerFieldKey(event, timerLabelField) }
@@ -868,7 +886,7 @@ Panel {
             TextField {
               id: timerLabelField
               width: parent.width - customField.width - startButton.width - parent.spacing * 2
-              placeholderText: "Label"
+              placeholderText: strings.t("ui.label")
               foreground: root.fg
               font.family: root.fontFamily
               Keys.onPressed: function(event) { root.timerFieldKey(event, customField) }
@@ -876,7 +894,7 @@ Panel {
 
             Button {
               id: startButton
-              text: "Start"
+              text: strings.t("ui.start")
               bordered: true
               selected: true
               anchors.verticalCenter: parent.verticalCenter
@@ -926,7 +944,7 @@ Panel {
             textFormat: Text.PlainText
             visible: root.timers.length === 0
             width: parent.width
-            text: "No timers. Running ones count down in the bar."
+            text: strings.t("ui.no_timers_running_ones_count_down_in_the_bar")
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
@@ -958,7 +976,7 @@ Panel {
 
             Button {
               iconText: root.stopwatchRunning ? Model.ICON_PAUSE : Model.ICON_PLAY
-              text: root.stopwatchRunning ? "Pause" : (root.stopwatchElapsedMs > 0 ? "Resume" : "Start")
+              text: root.stopwatchRunning ? strings.t("ui.pause") : (root.stopwatchElapsedMs > 0 ? strings.t("ui.resume") : strings.t("ui.start"))
               bordered: true
               selected: true
               foreground: root.fg
@@ -969,7 +987,7 @@ Panel {
 
             Button {
               iconText: Model.ICON_FLAG
-              text: "Lap"
+              text: strings.t("ui.lap")
               bordered: true
               enabled: root.stopwatchRunning
               opacity: enabled ? 1 : 0.45
@@ -980,7 +998,7 @@ Panel {
 
             Button {
               iconText: Model.ICON_REPLAY
-              text: "Reset"
+              text: strings.t("ui.reset")
               bordered: true
               enabled: !root.stopwatchRunning && root.stopwatchElapsedMs > 0
               opacity: enabled ? 1 : 0.45
@@ -1014,7 +1032,7 @@ Panel {
                 anchors.left: parent.left
                 anchors.leftMargin: Style.space(10)
                 anchors.verticalCenter: parent.verticalCenter
-                text: "LAP " + lapRow.modelData.index
+                text: strings.t("timer.lap_number").arg(Commons.I18n.formatNumber(lapRow.modelData.index))
                 color: root.faint
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
@@ -1126,7 +1144,7 @@ Panel {
 
         PanelActionButton {
           iconText: Model.ICON_PENCIL
-          tooltipText: "Edit alarm"
+          tooltipText: strings.t("ui.edit_alarm")
           foreground: root.fg
           fontFamily: root.fontFamily
           onClicked: root.startEditAlarm(arow.modelData)
@@ -1134,7 +1152,7 @@ Panel {
 
         PanelActionButton {
           iconText: Model.ICON_CLOSE
-          tooltipText: "Delete alarm"
+          tooltipText: strings.t("ui.delete_alarm")
           foreground: root.fg
           hoverColor: root.urgent
           fontFamily: root.fontFamily
@@ -1289,7 +1307,7 @@ Panel {
 
         PanelActionButton {
           iconText: Model.ICON_PENCIL
-          tooltipText: "Rename"
+          tooltipText: strings.t("ui.rename")
           foreground: root.fg
           fontFamily: root.fontFamily
           onClicked: root.startRename(crow.modelData.tz)
@@ -1297,7 +1315,7 @@ Panel {
 
         PanelActionButton {
           iconText: crow.modelData.pinned ? Model.ICON_PIN : Model.ICON_PIN_OFF
-          tooltipText: crow.modelData.pinned ? "Shown in the bar — click to hide" : "Show in the bar"
+          tooltipText: crow.modelData.pinned ? strings.t("ui.shown_in_the_bar_click_to_hide") : strings.t("ui.show_in_the_bar")
           foreground: crow.modelData.pinned ? root.fg : root.faint
           hoverColor: root.fg
           fontFamily: root.fontFamily
@@ -1306,7 +1324,7 @@ Panel {
 
         PanelActionButton {
           iconText: Model.ICON_CLOSE
-          tooltipText: "Remove"
+          tooltipText: strings.t("ui.remove")
           foreground: root.fg
           hoverColor: root.urgent
           fontFamily: root.fontFamily
@@ -1327,8 +1345,8 @@ Panel {
     readonly property double remaining: Model.timerRemaining(modelData, root.nowMs)
     readonly property real progress: Model.timerProgress(modelData, root.nowMs)
     readonly property string status: modelData.done
-      ? "Done " + Model.relativeTime(root.nowMs, modelData.doneAt)
-      : (modelData.running ? "Ends at " + Model.formatTimeMs(root.nowMs + remaining, root.hour12) : "Paused")
+      ? strings.t("timer.done_at").arg(Model.relativeTime(root.nowMs, modelData.doneAt))
+      : (modelData.running ? strings.t("timer.ends_at").arg(Model.formatTimeMs(root.nowMs + remaining, root.hour12)) : strings.t("ui.paused"))
 
     hasCursor: isCursor
     foreground: root.fg
@@ -1407,7 +1425,7 @@ Panel {
 
           PanelActionButton {
             iconText: trow.modelData.running ? Model.ICON_PAUSE : (trow.modelData.done ? Model.ICON_REPLAY : Model.ICON_PLAY)
-            tooltipText: trow.modelData.running ? "Pause" : (trow.modelData.done ? "Run again" : "Resume")
+            tooltipText: trow.modelData.running ? strings.t("ui.pause") : (trow.modelData.done ? strings.t("ui.run_again") : strings.t("ui.resume"))
             foreground: root.fg
             fontFamily: root.fontFamily
             onClicked: if (root.service) root.service.toggleTimer(trow.modelData.id)
@@ -1416,7 +1434,7 @@ Panel {
           PanelActionButton {
             visible: !trow.modelData.done
             iconText: Model.ICON_REPLAY
-            tooltipText: "Reset"
+            tooltipText: strings.t("ui.reset")
             foreground: root.fg
             fontFamily: root.fontFamily
             onClicked: if (root.service) root.service.resetTimer(trow.modelData.id)
@@ -1424,7 +1442,7 @@ Panel {
 
           PanelActionButton {
             iconText: Model.ICON_CLOSE
-            tooltipText: "Remove"
+            tooltipText: strings.t("ui.remove")
             foreground: root.fg
             hoverColor: root.urgent
             fontFamily: root.fontFamily
