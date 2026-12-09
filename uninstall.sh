@@ -23,16 +23,12 @@ fail() {
 
 if omarchy-shell shell ping >/dev/null 2>&1; then
   omarchy-shell chime stop >/dev/null 2>&1 || true
-  # A split layout is two bar entries; fold them into one so the removal
-  # below takes the last one with it.
-  omarchy-shell chime layout merge >/dev/null 2>&1 || true
   sleep 1
 fi
 
 omarchy plugin remove "$id" --yes || fail "omarchy plugin remove failed; the plugin is still installed"
 
-# The removal drops one bar entry. With the shell down the merge above did not
-# run, so a split layout would leave a second one behind; sweep every entry.
+# Sweep any leftover entries from old installations.
 shell_json="$HOME/.config/omarchy/shell.json"
 if [[ -f $shell_json ]] && command -v jq >/dev/null; then
   cleaned=$(jq --arg id "$id" '

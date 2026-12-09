@@ -34,9 +34,7 @@ Item {
 
   // ---- Settings. They live inline on the widget's bar entries in shell.json,
   //      read here from the shell's own config so every surface sees one
-  //      answer. A split layout has two entries: the first one's values win,
-  //      which is also the entry `omarchy bar set` writes, so what is set is
-  //      what runs.
+  //      answer.
   readonly property var settingsMerged: mergeSettings(shell ? shell.barConfig : null)
 
   function mergeSettings(config) {
@@ -607,109 +605,9 @@ Item {
     zonesLoaded = true
   }
 
-  // ---------------------------------------------------------- bar placement
-  //
-  // Two entries of the widget around the built-in indicators make it behave
-  // like one of them: the entry before shows the idle icon among the hidden
-  // indicators, the entry after shows the readout next to the clock. Each
-  // BarWidget works out which side it is on; the config side lives here so
-  // one owner rewrites the layout, from the panel's button or over IPC.
-
-  readonly property var layoutInfo: layoutInfoFor(shell ? shell.barConfig : null)
-
   function rawEntryId(entry) {
     if (typeof entry === "string") return Util.canonicalWidgetId(entry)
     return Util.isPlainObject(entry) ? Util.canonicalWidgetId(String(entry.id || "")) : ""
-  }
-
-  function layoutInfoFor(config) {
-    var out = { region: "", mine: [], indicators: -1, split: false, canSplit: false }
-    var layout = Util.isPlainObject(config) && Util.isPlainObject(config.layout) ? config.layout : null
-    if (!layout) return out
-    var regions = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
-    for (var r = 0; r < regions.length; r++) {
-      var entries = Array.isArray(layout[regions[r]]) ? layout[regions[r]] : []
-      var mine = []
-      var indicators = -1
-      for (var i = 0; i < entries.length; i++) {
-        var id = rawEntryId(entries[i])
-        if (id === pluginId) mine.push(i)
-        else if (id === "omarchy.indicators" && indicators < 0) indicators = i
-      }
-      if (mine.length === 0) continue
-      var before = false
-      var after = false
-      for (var m = 0; m < mine.length; m++) {
-        if (mine[m] < indicators) before = true
-        else if (mine[m] > indicators) after = true
-      }
-      out.region = regions[r]
-      out.mine = mine
-      out.indicators = indicators
-      out.split = indicators >= 0 && before && after
-      out.canSplit = indicators >= 0 && !out.split
-      return out
-    }
-    return out
-  }
-
-  // Rebuilds this widget's entries in its section: every existing one is
-  // dropped (the first one's settings are kept as the template) and `place`
-  // decides where the template goes back in.
-  function rewriteLayout(place) {
-    if (!shell || typeof shell.mutateShellConfig !== "function") return false
-    var info = layoutInfoFor(shell.barConfig)
-    if (!info.region) return false
-    var done = false
-    shell.mutateShellConfig(function(config) {
-      if (!Util.isPlainObject(config.bar) || !Util.isPlainObject(config.bar.layout)) return
-      var section = config.bar.layout[info.region]
-      if (!Array.isArray(section)) return
-      var template = null
-      var firstIndex = -1
-      var kept = []
-      for (var i = 0; i < section.length; i++) {
-        if (rawEntryId(section[i]) === pluginId) {
-          if (!template) {
-            template = Util.isPlainObject(section[i]) ? Util.cloneJson(section[i]) : { id: pluginId }
-            firstIndex = kept.length
-          }
-          continue
-        }
-        kept.push(section[i])
-      }
-      if (!template) template = { id: pluginId }
-      template.id = pluginId
-      var indicators = -1
-      for (var k = 0; k < kept.length; k++) {
-        if (rawEntryId(kept[k]) === "omarchy.indicators") { indicators = k; break }
-      }
-      config.bar.layout[info.region] = place(kept, template, indicators, Math.max(0, firstIndex))
-      done = true
-    })
-    return done
-  }
-
-  function splitLayout() {
-    if (!layoutInfoFor(shell ? shell.barConfig : null).canSplit) return false
-    return rewriteLayout(function(kept, template, indicators, firstIndex) {
-      if (indicators < 0) {
-        kept.splice(firstIndex, 0, template)
-        return kept
-      }
-      kept.splice(indicators, 0, Util.cloneJson(template))
-      kept.splice(indicators + 2, 0, Util.cloneJson(template))
-      return kept
-    })
-  }
-
-  function mergeLayout() {
-    // One entry is already merged; rewriting would only rebuild the bar.
-    if (layoutInfoFor(shell ? shell.barConfig : null).mine.length <= 1) return false
-    return rewriteLayout(function(kept, template, indicators, firstIndex) {
-      kept.splice(indicators >= 0 ? indicators + 1 : firstIndex, 0, template)
-      return kept
-    })
   }
 
   // ------------------------------------------------------------------- ring
@@ -1204,11 +1102,6 @@ Item {
     function hide(): string { return root.summonPanel("hide") ? "ok" : "unknown" }
     function toggle(): string { return root.summonPanel("toggle") ? "ok" : "unknown" }
 
-    function layout(action: string): string {
-      var verb = String(action || "status")
-      if (verb === "split") return root.splitLayout() ? "ok" : "cannot"
-      if (verb === "merge") return root.mergeLayout() ? "ok" : "cannot"
-      return JSON.stringify(root.layoutInfo)
-    }
+
   }
 }

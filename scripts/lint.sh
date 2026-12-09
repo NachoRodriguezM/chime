@@ -6,7 +6,8 @@ set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 shell_dir="${OMARCHY_PATH:-/usr/share/omarchy}/shell"
-qmllint=$(command -v qmllint || ls /usr/lib/qt6/bin/qmllint 2>/dev/null || true)
+qmllint=${QMLLINT:-/usr/lib/qt6/bin/qmllint}
+[[ -x $qmllint ]] || qmllint=$(command -v qmllint || true)
 
 fail() {
   echo "lint: $*" >&2

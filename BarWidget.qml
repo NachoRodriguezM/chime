@@ -4,22 +4,9 @@ import qs.Commons
 import qs.Ui
 import "Model.js" as Model
 
-// Bar entry for Chime. It behaves like one of the bar's hidden
-// indicators: while nothing is going on it takes no room and only peeks
-// out, dimmed, when the pointer is over the center section. The moment
-// something is live it is simply there — every running timer counting down,
-// the stopwatch, the next alarm, the pinned world clocks.
-//
-// A single entry does both in one place. Two entries around the built-in
-// indicators (see Service.splitLayout) do it the way the indicators
-// themselves do: the entry before them carries the idle icon into the
-// hidden group, the entry after them carries the readout up next to the
-// clock. Each instance works out its own side from the layout. One of these
-// lives on every bar surface; the state behind them is the plugin's service.
-//
-// Left click opens the panel, right click pauses or resumes whatever is
-// counting, middle click starts the quick timer. While an alarm rings, any
-// click stops it.
+// A single widget shows the idle icon and active readouts in the chosen bar section.
+// Left click opens Chime, right click toggles running items, and middle click
+// starts a quick timer.
 BarWidget {
   id: root
   moduleName: "io.github.nachorodriguezm.chime"
@@ -27,16 +14,8 @@ BarWidget {
   readonly property var service: bar && bar.shell && typeof bar.shell.serviceFor === "function"
     ? bar.shell.serviceFor(moduleName) : null
 
-  // Settings come from the service, which merges every bar entry of this
-  // widget the same way for every surface; this instance's own entry is only
-  // the fallback while the service is not up.
-  function effective(name, fallback) {
-    return setting(name, fallback)
-  }
-
-  readonly property bool alwaysShow: Model.toBool(effective("alwaysShow", false), false)
-  readonly property bool showNextAlarm: Model.toBool(effective("showNextAlarm", true), true)
-  readonly property bool hour12: Model.toBool(effective("hour12", false), false)
+  readonly property bool showNextAlarm: Model.toBool(setting("showNextAlarm", true), true)
+  readonly property bool hour12: Model.toBool(setting("hour12", false), false)
 
   readonly property var segments: service ? Model.barSegments({
     nowMs: service.nowMs,
@@ -52,83 +31,9 @@ BarWidget {
   readonly property bool ringing: !!service && service.ringing !== null
   readonly property bool idle: segments.length === 0 && !ringing
 
-  // ---- Which side of the indicators this instance is on: "solo" for the
-  //      ordinary single entry, "idle" or "active" for the two halves of a
-  //      split layout. Re-evaluated whenever the bar lays out or a slot
-  //      registers, which is when the answer can change.
-  property int completedTick: 0
-  readonly property var placement: computePlacement(bar ? bar.barConfigSerial : 0, bar ? bar.moduleSlots : null, completedTick)
-  readonly property string role: placement.role
-  readonly property bool idleRole: role === "idle"
-  readonly property bool activeRole: role === "active"
-
-  function ownSlot() {
-    var item = root.parent
-    for (var depth = 0; item && depth < 4; depth++) {
-      if ("moduleName" in item && "region" in item && "activeItem" in item) return item
-      item = item.parent
-    }
-    return null
-  }
-
-  function computePlacement(serial, slots, tick) {
-    var out = { role: "solo", region: "" }
-    if (!bar || typeof bar.layoutEntries !== "function" || typeof bar.entryId !== "function") return out
-    var slot = ownSlot()
-    if (!slot) return out
-    var region = String(slot.region || "")
-    out.region = region
-    var entries = bar.layoutEntries(region)
-    var mine = []
-    var indicators = -1
-    for (var i = 0; i < entries.length; i++) {
-      var id = bar.entryId(entries[i])
-      if (id === root.moduleName) mine.push(i)
-      else if (id === "omarchy.indicators" && indicators < 0) indicators = i
-    }
-    if (mine.length < 2 || indicators < 0) return out
-    var before = false
-    var after = false
-    for (var m = 0; m < mine.length; m++) {
-      if (mine[m] < indicators) before = true
-      else if (mine[m] > indicators) after = true
-    }
-    if (!before || !after) return out
-    // Which entry is this instance: its ordinal among same-id slots on this
-    // bar surface, which register in layout order.
-    var list = slots || []
-    var window = bar.slotWindow(slot)
-    var ordinal = 0
-    var found = false
-    for (var s = 0; s < list.length; s++) {
-      var other = list[s]
-      if (!other || other.region !== region || other.moduleName !== root.moduleName) continue
-      if (!bar.sameWindow(bar.slotWindow(other), window)) continue
-      if (other === slot) {
-        found = true
-        break
-      }
-      ordinal++
-    }
-    if (!found) return out
-    var myIndex = mine[Math.min(ordinal, mine.length - 1)]
-    out.role = myIndex < indicators ? "idle" : "active"
-    return out
-  }
-
-  // The shell does not expose its indicator hover state to plugins.
-  readonly property bool centerRevealed: true
-
-  // What this instance paints: the idle glyph or the live readout. The idle
-  // half of a split never shows the readout; while its panel is open it keeps
-  // its glyph so the panel has something to hang from.
-  readonly property bool showsIcon: idle || idleRole
-  readonly property bool revealed: {
-    if (opened) return true
-    if (idleRole) return idle && (alwaysShow || centerRevealed)
-    if (activeRole) return !idle
-    return !idle || alwaysShow || centerRevealed
-  }
+  // An idle icon remains visible; the shell does not expose indicator hover.
+  readonly property bool showsIcon: idle
+  readonly property bool revealed: true
 
   readonly property bool showsRing: ringing && !showsIcon
   readonly property string label: showsRing
@@ -181,7 +86,6 @@ BarWidget {
   onSettingsChanged: injectPanel()
   onServiceChanged: injectPanel()
 
-  Component.onCompleted: Qt.callLater(function() { root.completedTick++ })
 
   Loader {
     id: panelLoader
