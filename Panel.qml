@@ -1121,7 +1121,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           width: parent.width
-          text: Model.alarmSummary(arow.modelData, root.nowMs, root.hour12)
+          text: root.service ? root.service.localizedAlarmSummary(arow.modelData, root.nowMs, root.hour12) : ""
           color: arow.on ? root.dim : root.faint
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
@@ -1176,7 +1176,7 @@ Panel {
       var parts = []
       if (info) {
         if (info.abbr) parts.push(info.abbr)
-        parts.push(Model.offsetLabel(info.offsetMin - root.localOffsetMin))
+        parts.push(root.service ? root.service.localizedOffset(info.offsetMin - root.localOffsetMin) : "")
       }
       parts.push(modelData.tz)
       return parts.join("  ·  ")
@@ -1292,7 +1292,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           anchors.right: parent.right
-          text: crow.info ? Model.zoneDayLabel(root.nowMs, crow.info.offsetMin) + "  " + Model.zoneDateLabel(root.nowMs, crow.info.offsetMin) : ""
+          text: crow.info ? root.service.localizedZoneDay(root.nowMs, crow.info.offsetMin) + "  " + root.service.localizedZoneDate(root.nowMs, crow.info.offsetMin) : ""
           color: root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
@@ -1345,7 +1345,7 @@ Panel {
     readonly property double remaining: Model.timerRemaining(modelData, root.nowMs)
     readonly property real progress: Model.timerProgress(modelData, root.nowMs)
     readonly property string status: modelData.done
-      ? strings.t("timer.done_at").arg(Model.relativeTime(root.nowMs, modelData.doneAt))
+      ? strings.t("timer.done_at").arg(root.service ? root.service.localizedRelative(root.nowMs, modelData.doneAt) : "")
       : (modelData.running ? strings.t("timer.ends_at").arg(Model.formatTimeMs(root.nowMs + remaining, root.hour12)) : strings.t("ui.paused"))
 
     hasCursor: isCursor
@@ -1385,7 +1385,7 @@ Panel {
           Text {
             textFormat: Text.PlainText
             width: parent.width
-            text: Model.timerTitle(trow.modelData)
+            text: root.service ? root.service.localizedTimerTitle(trow.modelData) : ""
             color: trow.modelData.done ? root.dim : root.fg
             font.family: root.fontFamily
             font.pixelSize: Style.font.subtitle

@@ -45,5 +45,40 @@
   "calendar.weekends": "Weekends",
   "timer.lap_number": "LAP %1",
   "timer.done_at": "Done %1",
-  "timer.ends_at": "Ends at %1"
+  "timer.ends_at": "Ends at %1",
+  "relative.now": "now",
+  "relative.future": "in %1",
+  "relative.past": "%1 ago",
+  "relative.day": {
+    "one": "%1 day",
+    "other": "%1 days"
+  },
+  "alarm.snoozed_until": "snoozed until %1",
+  "alarm.off": "off",
+  "alarm.title": "Alarm %1",
+  "timer.title": "%1 timer",
+  "timer.expired": "%1 is up",
+  "calendar.today": "Today",
+  "calendar.tomorrow": "Tomorrow",
+  "calendar.yesterday": "Yesterday",
+  "calendar.same_time": "same time",
+  "notification.read_title": "Chime could not read its saved alarms",
+  "notification.read_body": "Starting empty. The old file is kept as state.json.bad in %1",
+  "notification.save_title": "Chime cannot save its state",
+  "notification.save_body": "Alarms, timers and cities will be lost on restart. Check %1",
+  "notification.timer_ended": "%1 ended %2",
+  "notification.alarm_due": "%1 was due %2",
+  "notification.missed_timer": {
+    "one": "Missed timer",
+    "other": "%1 missed timers"
+  },
+  "notification.missed_alarm": {
+    "one": "Missed alarm",
+    "other": "%1 missed alarms"
+  },
+  "ring.due": {
+    "one": "%1 thing is due",
+    "other": "%1 things are due"
+  },
+  "ring.snooze_minutes": "Snooze %1 min"
 }

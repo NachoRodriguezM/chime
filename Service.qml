@@ -34,6 +34,62 @@ Item {
   readonly property string pluginId: "io.github.nachorodriguezm.chime"
   readonly property string ipcTarget: "chime"
 
+  function dayName(day) {
+    return Qt.locale(Commons.I18n.formatLocale).dayName(day === 0 ? 7 : day, Locale.ShortFormat)
+  }
+  function localizedDays(days) {
+    var list = Model.normalizeDays(days)
+    if (!list.length) return strings.t("calendar.once")
+    if (list.length === 7) return strings.t("calendar.every_day")
+    if (list.join(",") === "1,2,3,4,5") return strings.t("calendar.weekdays")
+    if (list.join(",") === "0,6") return strings.t("calendar.weekends")
+    var names = []
+    for (var i = 0; i < Model.WEEK_ORDER.length; i++)
+      if (list.indexOf(Model.WEEK_ORDER[i]) !== -1) names.push(dayName(Model.WEEK_ORDER[i]))
+    return names.join(", ")
+  }
+  function localizedRelative(fromMs, toMs) {
+    var delta = Math.round((Number(toMs) - Number(fromMs)) / 1000)
+    if (Math.abs(delta) < 1) return strings.t("relative.now")
+    var abs = Math.abs(delta), text
+    if (abs < 60) text = Commons.I18n.formatNumber(abs) + " s"
+    else if (abs < 3600) text = Commons.I18n.formatNumber(Math.round(abs / 60)) + " min"
+    else if (abs < 86400) {
+      var h = Math.floor(abs / 3600), m = Math.round((abs % 3600) / 60)
+      if (m === 60) { h++; m = 0 }
+      text = Commons.I18n.formatNumber(h) + " h" + (m ? " " + Commons.I18n.formatNumber(m) + " min" : "")
+    } else {
+      var d = Math.floor(abs / 86400), rh = Math.round((abs % 86400) / 3600)
+      if (rh === 24) { d++; rh = 0 }
+      text = strings.tn("relative.day", d).arg(Commons.I18n.formatNumber(d)) + (rh ? " " + Commons.I18n.formatNumber(rh) + " h" : "")
+    }
+    return strings.t(delta > 0 ? "relative.future" : "relative.past").arg(text)
+  }
+  function localizedTimerTitle(timer) {
+    return timer && timer.label ? timer.label : strings.t("timer.title").arg(Model.humanDuration(timer ? timer.durationMs : 0))
+  }
+  function localizedAlarmSummary(alarm, now, hour12) {
+    var parts = []
+    if (alarm.label) parts.push(alarm.label)
+    parts.push(localizedDays(alarm.days))
+    var at = Model.alarmNextAt(alarm, now)
+    if (Number(alarm.snoozedUntil) > now) parts.push(strings.t("alarm.snoozed_until").arg(Model.formatTimeMs(alarm.snoozedUntil, hour12)))
+    else if (at > 0) parts.push(localizedRelative(now, at))
+    else if (!alarm.enabled) parts.push(strings.t("alarm.off"))
+    return parts.join("  ·  ")
+  }
+  function localizedZoneDay(now, offset) {
+    var value = Model.zoneDayLabel(now, offset)
+    return strings.t(value === "Today" ? "calendar.today" : value === "Tomorrow" ? "calendar.tomorrow" : "calendar.yesterday")
+  }
+  function localizedZoneDate(now, offset) {
+    var z = Model.zoneClock(now, offset)
+    return Qt.locale(Commons.I18n.formatLocale).toString(new Date(z.year, z.month, z.day, 12), "ddd d MMM")
+  }
+  function localizedOffset(offset) {
+    return Math.round(Number(offset) || 0) === 0 ? strings.t("calendar.same_time") : Model.offsetLabel(offset)
+  }
+
   // ---- Settings. They live inline on the widget's bar entries in shell.json,
   //      read here from the shell's own config so every surface sees one
   //      answer.
@@ -141,7 +197,7 @@ Item {
       // Present but not trustworthy (truncated, hand-edited, a newer
       // version). It is moved aside rather than written over, and said so.
       console.warn("chime: state file is not usable, keeping it as state.json.bad: " + statePath)
-      notify(Model.ICON_ALARM, "Chime could not read its saved alarms", "Starting empty. The old file is kept as state.json.bad in " + stateDir)
+      notify(Model.ICON_ALARM, strings.t("notification.read_title"), strings.t("notification.read_body").arg(stateDir))
       saveBlocked = true
       quarantineProc.running = true
       parsed = Model.emptyState()
@@ -172,7 +228,7 @@ Item {
     console.warn("chime: could not write " + statePath + ": " + detail)
     if (saveFailureReported) return
     saveFailureReported = true
-    notify(Model.ICON_ALARM, "Chime cannot save its state", "Alarms, timers and cities will be lost on restart. Check " + stateDir)
+    notify(Model.ICON_ALARM, strings.t("notification.save_title"), strings.t("notification.save_body").arg(stateDir))
   }
 
   // ------------------------------------------------------------------- tick
@@ -202,7 +258,7 @@ Item {
       list[i] = Model.finishedTimer(t)
       changed = true
       if (late <= Model.GRACE_MS) events.push(timerEvent(list[i]))
-      else missed.push(Model.timerTitle(t) + " ended " + Model.relativeTime(now, Number(t.endsAt)))
+      else missed.push(strings.t("notification.timer_ended").arg(localizedTimerTitle(t)).arg(localizedRelative(now, Number(t.endsAt))))
     }
     if (changed) {
       timers = list
@@ -230,7 +286,7 @@ Item {
       list[i] = withAlarm(a, patch)
       changed = true
       if (now - due.at <= Model.GRACE_MS) events.push(alarmEvent(list[i], due.at))
-      else missed.push(alarmTitle(a) + " was due " + Model.relativeTime(now, due.at))
+      else missed.push(strings.t("notification.alarm_due").arg(alarmTitle(a)).arg(localizedRelative(now, due.at)))
     }
     if (changed) {
       alarms = list
@@ -244,8 +300,10 @@ Item {
   // can be several, and a notification each would be a wall of them.
   function notifyMissed(glyph, kind, missed) {
     if (missed.length === 0) return
-    if (missed.length === 1) notify(glyph, "Missed " + kind, missed[0])
-    else notifyLines(glyph, missed.length + " missed " + kind + "s", missed)
+    var key = kind === "alarm" ? "notification.missed_alarm" : "notification.missed_timer"
+    var title = strings.tn(key, missed.length).arg(Commons.I18n.formatNumber(missed.length))
+    if (missed.length === 1) notify(glyph, title, missed[0])
+    else notifyLines(glyph, title, missed)
   }
 
   // ----------------------------------------------------------------- alarms
@@ -280,7 +338,7 @@ Item {
   }
 
   function alarmTitle(alarm) {
-    return alarm.label ? alarm.label : "Alarm " + Model.formatTime(alarm.hour, alarm.minute, hour12)
+    return alarm.label ? alarm.label : strings.t("alarm.title").arg(Model.formatTime(alarm.hour, alarm.minute, hour12))
   }
 
   function addAlarm(hour, minute, label, days) {
@@ -619,8 +677,8 @@ Item {
       kind: "timer",
       id: timer.id,
       icon: Model.ICON_TIMER,
-      title: Model.timerTitle(timer),
-      subtitle: Model.humanDuration(timer.durationMs) + " is up"
+      title: localizedTimerTitle(timer),
+      subtitle: strings.t("timer.expired").arg(Model.humanDuration(timer.durationMs))
     }
   }
 
@@ -632,7 +690,7 @@ Item {
       id: alarm.id,
       icon: Model.ICON_ALARM,
       title: alarmTitle(alarm),
-      subtitle: alarm.label ? Model.formatTimeMs(at, hour12) : Model.daysLabel(alarm.days)
+      subtitle: alarm.label ? Model.formatTimeMs(at, hour12) : localizedDays(alarm.days)
     }
   }
 
@@ -709,10 +767,10 @@ Item {
   readonly property bool ringHasAlarm: !!ringing && ringing.events.some(function(e) { return e.kind === "alarm" })
   readonly property bool ringHasTimer: !!ringing && ringing.events.some(function(e) { return e.kind === "timer" })
   readonly property string ringTitle: ringing && ringing.events.length > 0
-    ? (ringing.events.length === 1 ? ringing.events[0].title : ringing.events.length + " things are due")
+    ? (ringing.events.length === 1 ? ringing.events[0].title : strings.tn("ring.due", ringing.events.length).arg(Commons.I18n.formatNumber(ringing.events.length)))
     : ""
   readonly property string snoozeLabel: ringHasAlarm && ringHasTimer ? strings.t("ui.snooze")
-    : ringHasAlarm ? "Snooze " + snoozeMinutes + " min"
+    : ringHasAlarm ? strings.t("ring.snooze_minutes").arg(Commons.I18n.formatNumber(snoozeMinutes))
     : "+" + Math.round(Model.TIMER_EXTEND_MS / 60000) + " min"
 
   property double soundStartedAt: 0

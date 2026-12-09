@@ -7,10 +7,14 @@ const en = catalog('en')
 const es = catalog('es')
 assert.deepStrictEqual(Object.keys(es).sort(), Object.keys(en).sort(), 'Spanish and English keys must match')
 for (const [key, value] of Object.entries(en)) {
-  assert.strictEqual(typeof value, 'string', key)
-  assert.strictEqual(typeof es[key], 'string', key)
+  const forms = item => typeof item === 'string' ? {other: item} : item
+  const english = forms(value)
+  const spanish = forms(es[key])
+  assert.ok(english.other && spanish.other, `missing other form: ${key}`)
   const placeholders = text => (text.match(/%\d+/g) || []).sort()
-  assert.deepStrictEqual(placeholders(es[key]), placeholders(value), `placeholder mismatch: ${key}`)
+  for (const [form, text] of Object.entries(spanish)) {
+    assert.deepStrictEqual(placeholders(text), placeholders(english[form] || english.other), `placeholder mismatch: ${key}.${form}`)
+  }
 }
 for (const file of ['Panel.qml', 'Service.qml']) {
   const source = fs.readFileSync(path.join(root, file), 'utf8')

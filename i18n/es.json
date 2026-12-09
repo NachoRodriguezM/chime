@@ -45,5 +45,40 @@
   "calendar.weekends": "Fines de semana",
   "timer.lap_number": "VUELTA %1",
   "timer.done_at": "Finalizó %1",
-  "timer.ends_at": "Termina a las %1"
+  "timer.ends_at": "Termina a las %1",
+  "relative.now": "ahora",
+  "relative.future": "en %1",
+  "relative.past": "hace %1",
+  "relative.day": {
+    "one": "%1 día",
+    "other": "%1 días"
+  },
+  "alarm.snoozed_until": "pospuesta hasta las %1",
+  "alarm.off": "desactivada",
+  "alarm.title": "Alarma %1",
+  "timer.title": "Temporizador de %1",
+  "timer.expired": "Terminó el temporizador de %1",
+  "calendar.today": "Hoy",
+  "calendar.tomorrow": "Mañana",
+  "calendar.yesterday": "Ayer",
+  "calendar.same_time": "misma hora",
+  "notification.read_title": "Chime no pudo leer las alarmas guardadas",
+  "notification.read_body": "Se inicia vacío. El archivo anterior se conserva como state.json.bad en %1",
+  "notification.save_title": "Chime no puede guardar su estado",
+  "notification.save_body": "Las alarmas, temporizadores y ciudades se perderán al reiniciar. Revisá %1",
+  "notification.timer_ended": "%1 terminó %2",
+  "notification.alarm_due": "%1 debía sonar %2",
+  "notification.missed_timer": {
+    "one": "Temporizador perdido",
+    "other": "%1 temporizadores perdidos"
+  },
+  "notification.missed_alarm": {
+    "one": "Alarma perdida",
+    "other": "%1 alarmas perdidas"
+  },
+  "ring.due": {
+    "one": "%1 elemento pendiente",
+    "other": "%1 elementos pendientes"
+  },
+  "ring.snooze_minutes": "Posponer %1 min"
 }

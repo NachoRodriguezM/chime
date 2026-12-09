@@ -412,6 +412,8 @@ test("bar segments show only what is live, in order", () => {
   assert.strictEqual(noAlarm.some(s => s.kind === "alarm"), false)
   const tomorrow = M.barSegments({ nowMs: NOW, alarms: [alarm({ hour: 7, minute: 30, armedAt: NOW })], timers: [], clocks: [], offsets: {}, localOffsetMin: local })
   assert.strictEqual(tomorrow[0].text, "Sat 07:30")
+  const spanishDay = M.barSegments({ nowMs: NOW, alarms: [alarm({ hour: 7, minute: 30, armedAt: NOW })], timers: [], clocks: [], offsets: {}, dayNames: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"] })
+  assert.strictEqual(spanishDay[0].text, "sáb 07:30")
   const paused = M.barSegments({ nowMs: NOW, stopwatch: M.stopwatchPaused(M.stopwatchStarted(M.emptyStopwatch(), NOW - 5000), NOW), timers: [], alarms: [], clocks: [], offsets: {}, localOffsetMin: local })
   assert.strictEqual(paused[0].icon, M.ICON_PAUSE)
   assert.strictEqual(paused[0].text, "00:05")

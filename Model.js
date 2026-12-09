@@ -750,7 +750,7 @@ function barSegments(input) {
         kind: "alarm",
         id: next.alarm.id,
         icon: snoozed ? ICON_SNOOZE : ICON_ALARM,
-        text: sameDay ? timeText : DAY_SHORT[new Date(next.at).getDay()] + " " + timeText,
+        text: sameDay ? timeText : (input.dayNames || DAY_SHORT)[new Date(next.at).getDay()] + " " + timeText,
         time: timeText,
         detail: (next.alarm.label ? next.alarm.label + " " : "Alarm ") + (snoozed ? "snoozed until " : "at ") + timeText + " (" + relativeTime(nowMs, next.at) + ")",
         dim: false

@@ -26,7 +26,8 @@ BarWidget {
     offsets: service.offsets,
     localOffsetMin: service.localOffsetMin,
     hour12: hour12,
-    showNextAlarm: showNextAlarm
+    showNextAlarm: showNextAlarm,
+    dayNames: [0, 1, 2, 3, 4, 5, 6].map(function(day) { return service.dayName(day) })
   }) : []
   readonly property bool ringing: !!service && service.ringing !== null
   readonly property bool idle: segments.length === 0 && !ringing
