@@ -15,7 +15,7 @@ state file.
 omarchy plugin add https://github.com/NachoRodriguezM/chime.git --enable
 ```
 
-The widget should sit immediately after the clock. Move it with `omarchy bar move io.github.nachorodriguezm.chime --section centerEnd --index 0`.
+The widget should sit immediately after the clock. Move it with `omarchy bar move io.github.nachorodriguezm.chime --section centerBegin --after omarchy.indicators`.
 
 ## Use
 

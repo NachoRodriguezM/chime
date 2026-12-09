@@ -131,8 +131,8 @@ BarWidget {
 
   Item {
     z: -1
-    x: root.vertical ? 0 : -Style.space(180)
-    y: root.vertical ? -Style.space(180) : 0
+    x: 0
+    y: 0
     width: root.vertical ? root.barSize : root.width + Style.space(180)
     height: root.vertical ? root.height + Style.space(180) : root.barSize
     HoverHandler {
@@ -225,6 +225,7 @@ BarWidget {
   WidgetButton {
     id: button
     anchors.fill: parent
+    visible: root.revealed
     bar: root.bar
     text: root.vertical ? "" : root.label
     labelVisible: !root.vertical
