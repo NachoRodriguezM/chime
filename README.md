@@ -57,15 +57,15 @@ field), `Esc` closes. On the stopwatch tab `Space` starts and pauses,
 ## Configure
 
 ```sh
-omarchy bar set io.github.nousd.chime alwaysShow true --json        # keep the icon visible while idle
-omarchy bar set io.github.nousd.chime showNextAlarm false --json    # keep alarms out of the bar
-omarchy bar set io.github.nousd.chime hour12 true --json            # 7:30 PM instead of 19:30
-omarchy bar set io.github.nousd.chime quickTimerMinutes 10          # middle-click timer length
-omarchy bar set io.github.nousd.chime snoozeMinutes 5
-omarchy bar set io.github.nousd.chime ringSeconds 120               # how long a ring lasts unanswered
-omarchy bar set io.github.nousd.chime mute true --json              # screen only, no sound
-omarchy bar set io.github.nousd.chime sound ~/Music/bell.ogg        # any file pw-play, paplay, mpv or ffplay can play
-omarchy bar move io.github.nousd.chime --section right
+omarchy bar set io.github.nachorodriguezm.chime alwaysShow true --json        # keep the icon visible while idle
+omarchy bar set io.github.nachorodriguezm.chime showNextAlarm false --json    # keep alarms out of the bar
+omarchy bar set io.github.nachorodriguezm.chime hour12 true --json            # 7:30 PM instead of 19:30
+omarchy bar set io.github.nachorodriguezm.chime quickTimerMinutes 10          # middle-click timer length
+omarchy bar set io.github.nachorodriguezm.chime snoozeMinutes 5
+omarchy bar set io.github.nachorodriguezm.chime ringSeconds 120               # how long a ring lasts unanswered
+omarchy bar set io.github.nachorodriguezm.chime mute true --json              # screen only, no sound
+omarchy bar set io.github.nachorodriguezm.chime sound ~/Music/bell.ogg        # any file pw-play, paplay, mpv or ffplay can play
+omarchy bar move io.github.nachorodriguezm.chime --section right
 ```
 
 With a split layout the settings on the first of the two bar entries are
@@ -74,7 +74,7 @@ the ones that count, and that is the entry `omarchy bar set` writes.
 A keybinding for the panel, in `~/.config/hypr/bindings.lua`:
 
 ```lua
-o.bind("SUPER + ALT + C", "Chime", "omarchy-shell -q shell toggle io.github.nousd.chime")
+o.bind("SUPER + ALT + C", "Chime", "omarchy-shell -q shell toggle io.github.nachorodriguezm.chime")
 ```
 
 ## Scripting
@@ -122,7 +122,7 @@ does not change your volume.
 ## Remove
 
 ```sh
-~/.config/omarchy/plugins/io.github.nousd.chime/uninstall.sh
+~/.config/omarchy/plugins/io.github.nachorodriguezm.chime/uninstall.sh
 ```
 
 Removes the plugin and its state file. Pass `--keep-state` to keep your

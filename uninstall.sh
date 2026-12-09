@@ -7,7 +7,7 @@
 #                              # cities for a later reinstall
 set -uo pipefail
 
-id="io.github.nousd.chime"
+id="io.github.nachorodriguezm.chime"
 keep=0
 case "${1:-}" in
   "") ;;

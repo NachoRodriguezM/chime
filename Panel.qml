@@ -18,7 +18,7 @@ import "Model.js" as Model
 // anchor against, plus the plugin's service singleton that holds the state.
 Panel {
   id: root
-  moduleName: "io.github.nousd.chime"
+  moduleName: "io.github.nachorodriguezm.chime"
   manageIpc: false
 
   property var anchorItem: null

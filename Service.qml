@@ -29,7 +29,7 @@ Item {
   // Injected by the shell host.
   property var shell: null
 
-  readonly property string pluginId: "io.github.nousd.chime"
+  readonly property string pluginId: "io.github.nachorodriguezm.chime"
   readonly property string ipcTarget: "chime"
 
   // ---- Settings. They live inline on the widget's bar entries in shell.json,
