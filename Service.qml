@@ -43,7 +43,7 @@ Item {
     var out = {}
     var layout = Util.isPlainObject(config) && Util.isPlainObject(config.layout) ? config.layout : null
     if (!layout) return out
-    var regions = ["left", "center", "right"]
+    var regions = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
     for (var r = 0; r < regions.length; r++) {
       var entries = Array.isArray(layout[regions[r]]) ? layout[regions[r]] : []
       for (var i = 0; i < entries.length; i++) {
@@ -626,7 +626,7 @@ Item {
     var out = { region: "", mine: [], indicators: -1, split: false, canSplit: false }
     var layout = Util.isPlainObject(config) && Util.isPlainObject(config.layout) ? config.layout : null
     if (!layout) return out
-    var regions = ["left", "center", "right"]
+    var regions = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
     for (var r = 0; r < regions.length; r++) {
       var entries = Array.isArray(layout[regions[r]]) ? layout[regions[r]] : []
       var mine = []

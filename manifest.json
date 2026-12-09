@@ -22,7 +22,6 @@
     "allowMultiple": false,
     "defaultSection": "centerEnd",
     "defaults": {
-      "alwaysShow": false,
       "showNextAlarm": true,
       "hour12": false,
       "quickTimerMinutes": "5",
@@ -32,12 +31,6 @@
       "sound": ""
     },
     "schema": [
-      {
-        "key": "alwaysShow",
-        "type": "boolean",
-        "label": "Show the icon even while nothing is running (otherwise it peeks out on hover, like the indicators)",
-        "defaultValue": false
-      },
       {
         "key": "showNextAlarm",
         "type": "boolean",

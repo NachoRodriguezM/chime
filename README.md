@@ -3,9 +3,7 @@
 Alarms, world clocks, timers and a stopwatch for the Omarchy bar — and they
 stay in the bar while they matter. A running timer counts down next to the
 clock, the stopwatch ticks there, the next alarm shows its time, and every
-pinned city shows what time it is over there. When nothing is going on it
-takes no room at all and only peeks out, like the bar's other hidden
-indicators, when you hover the center of the bar. No daemons, no downloads,
+pinned city shows what time it is over there. The idle icon stays visible. No daemons, no downloads,
 no network: one Quickshell service inside the shell you already run, plus a
 state file.
 
@@ -15,19 +13,13 @@ state file.
 
 ```sh
 omarchy plugin add https://github.com/NachoRodriguezM/chime.git --enable
-omarchy-shell chime layout split
 ```
 
-The second line makes it behave exactly like one of the bar's hidden
-indicators: the idle icon joins the hidden group left of the active
-indicators, and whatever is running shows up on their right, next to the
-date. (It does this with two bar entries around `omarchy.indicators`;
-`layout merge` puts it back to one entry.) Skip it and the widget lives in
-one place, wherever you put it with `omarchy bar move`.
+Move the widget with `omarchy bar move`.
 
 ## Use
 
-Hover the center of the bar and click the clock icon to open the panel (or
+Click the clock icon to open the panel (or
 bind a key, below). It has four tabs.
 
 | Tab | What it does | In the bar |
@@ -57,7 +49,6 @@ field), `Esc` closes. On the stopwatch tab `Space` starts and pauses,
 ## Configure
 
 ```sh
-omarchy bar set io.github.nachorodriguezm.chime alwaysShow true --json        # keep the icon visible while idle
 omarchy bar set io.github.nachorodriguezm.chime showNextAlarm false --json    # keep alarms out of the bar
 omarchy bar set io.github.nachorodriguezm.chime hour12 true --json            # 7:30 PM instead of 19:30
 omarchy bar set io.github.nachorodriguezm.chime quickTimerMinutes 10          # middle-click timer length
@@ -67,9 +58,6 @@ omarchy bar set io.github.nachorodriguezm.chime mute true --json              # 
 omarchy bar set io.github.nachorodriguezm.chime sound ~/Music/bell.ogg        # any file pw-play, paplay, mpv or ffplay can play
 omarchy bar move io.github.nachorodriguezm.chime --section right
 ```
-
-With a split layout the settings on the first of the two bar entries are
-the ones that count, and that is the entry `omarchy bar set` writes.
 
 A keybinding for the panel, in `~/.config/hypr/bindings.lua`:
 
@@ -93,7 +81,6 @@ want.
 | `addClock <zone>` · `removeClock <zone>` · `pinClock <zone> true\|false` | Zone names as in `timedatectl list-timezones`. |
 | `stop` · `snooze` | End or snooze whatever is ringing. |
 | `toggleRunning` | What the bar icon's right click does. |
-| `layout split\|merge\|status` | Two bar entries around the indicators, or back to one. |
 | `status` | Everything, as JSON. |
 | `open` · `hide` · `toggle` | The panel. |
 

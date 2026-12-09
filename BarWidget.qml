@@ -31,7 +31,7 @@ BarWidget {
   // widget the same way for every surface; this instance's own entry is only
   // the fallback while the service is not up.
   function effective(name, fallback) {
-    return service ? service.setting(name, fallback) : setting(name, fallback)
+    return setting(name, fallback)
   }
 
   readonly property bool alwaysShow: Model.toBool(effective("alwaysShow", false), false)
@@ -118,7 +118,7 @@ BarWidget {
 
   // The same peek the built-in indicators use: the center section is hovered
   // and no keyboard-summoned panel has asked for the reveal to stay down.
-  readonly property bool centerRevealed: !!bar && bar.centerSectionRevealHeld === true && bar.centerHoverRevealSuppressed !== true
+  readonly property bool centerRevealed: true
 
   // What this instance paints: the idle glyph or the live readout. The idle
   // half of a split never shows the readout; while its panel is open it keeps
