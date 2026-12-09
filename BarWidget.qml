@@ -131,8 +131,8 @@ BarWidget {
 
   Item {
     z: -1
-    x: 0
-    y: 0
+    x: root.vertical ? 0 : -Style.space(180)
+    y: root.vertical ? -Style.space(180) : 0
     width: root.vertical ? root.barSize : root.width + Style.space(180)
     height: root.vertical ? root.height + Style.space(180) : root.barSize
     HoverHandler {
