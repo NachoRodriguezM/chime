@@ -18,7 +18,7 @@ for (const [key, value] of Object.entries(en)) {
 }
 for (const file of ['Panel.qml', 'Service.qml']) {
   const source = fs.readFileSync(path.join(root, file), 'utf8')
-  for (const match of source.matchAll(/strings\.t\("([^"]+)"\)/g)) {
+  for (const match of source.matchAll(/strings\.t(?:n)?\("([^"]+)"/g)) {
     assert.ok(en[match[1]], `${file}: missing English key ${match[1]}`)
   }
 }

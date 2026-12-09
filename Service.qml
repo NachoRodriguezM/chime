@@ -35,7 +35,7 @@ Item {
   readonly property string ipcTarget: "chime"
 
   function dayName(day) {
-    return Qt.locale(Commons.I18n.formatLocale).dayName(day === 0 ? 7 : day, Locale.ShortFormat)
+    return Qt.locale(Commons.I18n.formatLocale).dayName(day, Locale.ShortFormat)
   }
   function localizedDays(days) {
     var list = Model.normalizeDays(days)
@@ -84,7 +84,7 @@ Item {
   }
   function localizedZoneDate(now, offset) {
     var z = Model.zoneClock(now, offset)
-    return Qt.locale(Commons.I18n.formatLocale).toString(new Date(z.year, z.month, z.day, 12), "ddd d MMM")
+    return new Date(z.year, z.month, z.day, 12).toLocaleDateString(Qt.locale(Commons.I18n.formatLocale), "ddd d MMM")
   }
   function localizedOffset(offset) {
     return Math.round(Number(offset) || 0) === 0 ? strings.t("calendar.same_time") : Model.offsetLabel(offset)

@@ -80,5 +80,6 @@
     "one": "%1 thing is due",
     "other": "%1 things are due"
   },
-  "ring.snooze_minutes": "Snooze %1 min"
+  "ring.snooze_minutes": "Snooze %1 min",
+  "calendar.utc": "Coordinated Universal Time"
 }

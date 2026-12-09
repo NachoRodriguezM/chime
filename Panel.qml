@@ -75,8 +75,12 @@ Panel {
     { value: "stopwatch", label: strings.t("ui.stopwatch"), icon: Model.ICON_STOPWATCH }
   ]
 
+  function formatStopwatch(ms) {
+    return Model.formatClock(ms, { tenths: true }).replace(".", Commons.I18n.decimal)
+  }
+
   function dayName(day) {
-    return Qt.locale(Commons.I18n.formatLocale).dayName(day === 0 ? 7 : day, Locale.ShortFormat)
+    return Qt.locale(Commons.I18n.formatLocale).dayName(day, Locale.ShortFormat)
   }
 
   function daysLabel(days) {
@@ -764,7 +768,10 @@ Panel {
               id: zonePicker
               width: parent.width
               showLabel: false
-              options: root.service ? root.service.zoneOptions : []
+              options: root.service ? root.service.zoneOptions.map(function(option) {
+                if (option.value !== "UTC" || option.description !== "Coordinated Universal Time") return option
+                return { value: option.value, label: option.label, description: strings.t("calendar.utc") }
+              }) : []
               value: ""
               triggerLabel: strings.t("ui.add_a_city_or_time_zone")
               placeholderText: strings.t("ui.search_by_city_country_or_zone")
@@ -963,7 +970,7 @@ Panel {
             textFormat: Text.PlainText
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: Model.formatClock(root.stopwatchElapsedMs, { tenths: true })
+            text: root.formatStopwatch(root.stopwatchElapsedMs)
             color: root.stopwatchRunning || root.stopwatchElapsedMs > 0 ? root.fg : root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.displayLarge + Style.space(16)
@@ -1044,7 +1051,7 @@ Panel {
                 textFormat: Text.PlainText
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
-                text: "+" + Model.formatClock(lapRow.modelData.split, { tenths: true })
+                text: "+" + root.formatStopwatch(lapRow.modelData.split)
                 color: root.fg
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.body
@@ -1055,7 +1062,7 @@ Panel {
                 anchors.right: parent.right
                 anchors.rightMargin: Style.space(10)
                 anchors.verticalCenter: parent.verticalCenter
-                text: Model.formatClock(lapRow.modelData.total, { tenths: true })
+                text: root.formatStopwatch(lapRow.modelData.total)
                 color: root.dim
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.body

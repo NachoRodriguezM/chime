@@ -27,10 +27,16 @@ The default placement is on the left of the clock. Move it beside the indicators
 
 ## Languages
 
-Chime follows Omarchy's display language for its main panel controls, with
-English and Spanish catalogs. Translation is still in progress: some alarm,
-timer and world-clock details, notifications, and settings remain in English.
-Missing translations fall back to English.
+Chime follows Omarchy's display language and includes English and Spanish
+catalogs. Regional variants such as `es-MX` fall back to Spanish; missing
+translations fall back to English. Some city and country descriptions come
+from the system time-zone database and may be in English. Omarchy's manifest
+setting labels are also in English.
+
+To contribute a language, add an `i18n/<language-code>.json` catalog using
+`i18n/en.json` as the template. Keep placeholders such as `%1` intact, and
+provide the plural forms required for the language. Run `scripts/lint.sh`
+to check the catalogs and the rest of the plugin.
 
 ## Use
 

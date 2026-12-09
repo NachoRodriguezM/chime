@@ -80,5 +80,6 @@
     "one": "%1 elemento pendiente",
     "other": "%1 elementos pendientes"
   },
-  "ring.snooze_minutes": "Posponer %1 min"
+  "ring.snooze_minutes": "Posponer %1 min",
+  "calendar.utc": "Tiempo universal coordinado"
 }
