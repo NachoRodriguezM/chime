@@ -23,8 +23,29 @@ for (const language of languages) {
     }
     const placeholders = text => (text.match(/%\d+/g) || []).sort()
     for (const [form, text] of Object.entries(local)) {
-      assert.deepStrictEqual(placeholders(text), placeholders(english[form] || english.other), `${language}: placeholder mismatch: ${key}.${form}`)
+      const actual = placeholders(text)
+      const expected = placeholders(english[form] || english.other)
+      // In plural entries %1 is the count. Some languages use the singular
+      // form for counts such as 21, so they may include it even if English
+      // omits it for "one"; no other placeholder may be added or lost.
+      if (typeof value !== 'string') {
+        const withoutCount = items => items.filter(item => item !== '%1')
+        assert.deepStrictEqual(withoutCount(actual), withoutCount(expected), `${language}: placeholder mismatch: ${key}.${form}`)
+        if (!expected.includes('%1')) assert.ok(actual.filter(item => item === '%1').length <= 1, `${language}: repeated count: ${key}.${form}`)
+        else assert.ok(actual.includes('%1'), `${language}: missing count: ${key}.${form}`)
+      } else {
+        assert.deepStrictEqual(actual, expected, `${language}: placeholder mismatch: ${key}.${form}`)
+      }
     }
+  }
+}
+// Ukrainian and Russian singular forms also apply to 21, 31, and so on.
+// Their missed-event notifications must retain the count for those values.
+for (const language of ['uk', 'ru']) {
+  if (!languages.includes(language)) continue
+  const translated = catalog(language)
+  for (const key of ['notification.missed_timer', 'notification.missed_alarm']) {
+    assert.ok(pluralRules.pick(translated[key], language, 21).includes('%1'), `${language}: ${key} omits the count for 21`)
   }
 }
 for (const file of ['Panel.qml', 'Service.qml']) {
