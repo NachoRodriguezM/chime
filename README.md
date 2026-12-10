@@ -29,9 +29,10 @@ The default placement is on the left of the clock. Move it beside the indicators
 
 Chime follows Omarchy's display language and includes Bulgarian, Catalan,
 Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, English,
-Filipino, Finnish, French, German, Greek, Indonesian, Italian, Japanese, Korean,
-Malay, Norwegian, Polish, Portuguese (Portugal and Brazil), Romanian, Russian,
-Slovak, Spanish, Swedish, Turkish, Ukrainian, and Vietnamese catalogs.
+Filipino, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian,
+Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese (Portugal and
+Brazil), Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swedish,
+Turkish, Ukrainian, and Vietnamese catalogs.
 Regional variants such as `es-MX` fall back to Spanish; missing translations
 fall back to English. Some city and country descriptions come
 from the system time-zone database and may be in English. Omarchy's manifest
