@@ -39,9 +39,9 @@ for (const language of languages) {
     }
   }
 }
-// Ukrainian and Russian singular forms also apply to 21, 31, and so on.
+// Croatian, Ukrainian and Russian singular forms also apply to 21, 31, and so on.
 // Their missed-event notifications must retain the count for those values.
-for (const language of ['uk', 'ru']) {
+for (const language of ['hr', 'uk', 'ru']) {
   if (!languages.includes(language)) continue
   const translated = catalog(language)
   for (const key of ['notification.missed_timer', 'notification.missed_alarm']) {
