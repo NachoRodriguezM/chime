@@ -39,13 +39,14 @@ for (const language of languages) {
     }
   }
 }
-// Croatian, Ukrainian and Russian singular forms also apply to 21, 31, and so on.
-// Their missed-event notifications must retain the count for those values.
-for (const language of ['hr', 'uk', 'ru']) {
-  if (!languages.includes(language)) continue
+// Any plural category can represent multiple counts. Notifications must
+// show the count whenever it exceeds one, even when that category is "one".
+for (const language of languages) {
   const translated = catalog(language)
   for (const key of ['notification.missed_timer', 'notification.missed_alarm']) {
-    assert.ok(pluralRules.pick(translated[key], language, 21).includes('%1'), `${language}: ${key} omits the count for 21`)
+    for (let count = 2; count <= 200; count++) {
+      assert.ok(pluralRules.pick(translated[key], language, count).includes('%1'), `${language}: ${key} omits the count for ${count}`)
+    }
   }
 }
 for (const file of ['Panel.qml', 'Service.qml']) {
