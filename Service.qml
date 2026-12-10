@@ -66,14 +66,17 @@ Item {
     return strings.t(delta > 0 ? "relative.future" : "relative.past").arg(text)
   }
   function localizedTimerTitle(timer) {
-    return timer && timer.label ? timer.label : strings.t("timer.title").arg(Model.humanDuration(timer ? timer.durationMs : 0))
+    return timer && timer.label ? timer.label : strings.t("timer.title").arg(displayDigits(Model.humanDuration(timer ? timer.durationMs : 0)))
+  }
+  function displayDigits(text) {
+    return Model.localizeDigits(text, Commons.I18n.zeroDigit)
   }
   function localizedAlarmSummary(alarm, now, hour12) {
     var parts = []
     if (alarm.label) parts.push(alarm.label)
     parts.push(localizedDays(alarm.days))
     var at = Model.alarmNextAt(alarm, now)
-    if (Number(alarm.snoozedUntil) > now) parts.push(strings.t("alarm.snoozed_until").arg(Model.formatTimeMs(alarm.snoozedUntil, hour12)))
+    if (Number(alarm.snoozedUntil) > now) parts.push(strings.t("alarm.snoozed_until").arg(displayDigits(Model.formatTimeMs(alarm.snoozedUntil, hour12))))
     else if (at > 0) parts.push(localizedRelative(now, at))
     else if (!alarm.enabled) parts.push(strings.t("alarm.off"))
     return parts.join("  ·  ")
@@ -84,10 +87,10 @@ Item {
   }
   function localizedZoneDate(now, offset) {
     var z = Model.zoneClock(now, offset)
-    return new Date(z.year, z.month, z.day, 12).toLocaleDateString(Qt.locale(Commons.I18n.formatLocale), "ddd d MMM")
+    return new Date(z.year, z.month, z.day, 12).toLocaleDateString(Qt.locale(Commons.I18n.formatLocale), Locale.ShortFormat)
   }
   function localizedOffset(offset) {
-    return Math.round(Number(offset) || 0) === 0 ? strings.t("calendar.same_time") : Model.offsetLabel(offset)
+    return Math.round(Number(offset) || 0) === 0 ? strings.t("calendar.same_time") : displayDigits(Model.offsetLabel(offset))
   }
 
   // ---- Settings. They live inline on the widget's bar entries in shell.json,
@@ -338,7 +341,7 @@ Item {
   }
 
   function alarmTitle(alarm) {
-    return alarm.label ? alarm.label : strings.t("alarm.title").arg(Model.formatTime(alarm.hour, alarm.minute, hour12))
+    return alarm.label ? alarm.label : strings.t("alarm.title").arg(displayDigits(Model.formatTime(alarm.hour, alarm.minute, hour12)))
   }
 
   function addAlarm(hour, minute, label, days) {
@@ -678,7 +681,7 @@ Item {
       id: timer.id,
       icon: Model.ICON_TIMER,
       title: localizedTimerTitle(timer),
-      subtitle: strings.t("timer.expired").arg(Model.humanDuration(timer.durationMs))
+      subtitle: strings.t("timer.expired").arg(displayDigits(Model.humanDuration(timer.durationMs)))
     }
   }
 
@@ -689,9 +692,25 @@ Item {
       kind: "alarm",
       id: alarm.id,
       icon: Model.ICON_ALARM,
+      occurrenceAt: at,
       title: alarmTitle(alarm),
-      subtitle: alarm.label ? Model.formatTimeMs(at, hour12) : localizedDays(alarm.days)
+      subtitle: alarm.label ? displayDigits(Model.formatTimeMs(at, hour12)) : localizedDays(alarm.days)
     }
+  }
+
+  // Rebuild displayed alert text from the current catalog, so an alert that
+  // remains open also follows a display-language change.
+  function ringEventTitle(event) {
+    var item = event.kind === "timer" ? timerById(event.id) : alarmById(event.id)
+    if (!item) return event.title
+    return event.kind === "timer" ? localizedTimerTitle(item) : alarmTitle(item)
+  }
+
+  function ringEventSubtitle(event) {
+    var item = event.kind === "timer" ? timerById(event.id) : alarmById(event.id)
+    if (!item) return event.subtitle
+    if (event.kind === "timer") return strings.t("timer.expired").arg(displayDigits(Model.humanDuration(item.durationMs)))
+    return item.label ? displayDigits(Model.formatTimeMs(event.occurrenceAt, hour12)) : localizedDays(item.days)
   }
 
   // Every event keeps its own start, so one joining a card that has been up
@@ -767,11 +786,11 @@ Item {
   readonly property bool ringHasAlarm: !!ringing && ringing.events.some(function(e) { return e.kind === "alarm" })
   readonly property bool ringHasTimer: !!ringing && ringing.events.some(function(e) { return e.kind === "timer" })
   readonly property string ringTitle: ringing && ringing.events.length > 0
-    ? (ringing.events.length === 1 ? ringing.events[0].title : strings.tn("ring.due", ringing.events.length).arg(Commons.I18n.formatNumber(ringing.events.length)))
+    ? (ringing.events.length === 1 ? ringEventTitle(ringing.events[0]) : strings.tn("ring.due", ringing.events.length).arg(Commons.I18n.formatNumber(ringing.events.length)))
     : ""
   readonly property string snoozeLabel: ringHasAlarm && ringHasTimer ? strings.t("ui.snooze")
     : ringHasAlarm ? strings.t("ring.snooze_minutes").arg(Commons.I18n.formatNumber(snoozeMinutes))
-    : "+" + Math.round(Model.TIMER_EXTEND_MS / 60000) + " min"
+    : "+" + Commons.I18n.formatNumber(Math.round(Model.TIMER_EXTEND_MS / 60000)) + " min"
 
   property double soundStartedAt: 0
   property int soundFailures: 0
@@ -819,7 +838,7 @@ Item {
   function notifyLines(glyph, title, lines) {
     var body = []
     for (var i = 0; i < lines.length && i < 12; i++) body.push(Model.plainLabel(lines[i], 120))
-    if (lines.length > 12) body.push("… and " + (lines.length - 12) + " more")
+    if (lines.length > 12) body.push("… (+" + Commons.I18n.formatNumber(lines.length - 12) + ")")
     Quickshell.execDetached(["omarchy-notification-send", "-g", glyph, Model.plainLabel(title, 80), body.join("\n")])
   }
 
@@ -833,7 +852,9 @@ Item {
   function statusJson() {
     var now = Date.now()
     return JSON.stringify({
-      ringing: ringing ? ringing.events : [],
+      ringing: ringing ? ringing.events.map(function(event) {
+        return { kind: event.kind, id: event.id, icon: event.icon, title: root.ringEventTitle(event), subtitle: root.ringEventSubtitle(event), startedAt: event.startedAt }
+      }) : [],
       nextAlarm: nextAlarm ? { id: nextAlarm.alarm.id, at: nextAlarm.at, time: Model.formatTimeMs(nextAlarm.at, hour12), label: nextAlarm.alarm.label } : null,
       alarms: alarms.map(function(a) {
         return { id: a.id, time: Model.formatTime(a.hour, a.minute, false), label: a.label, enabled: a.enabled, days: a.days, nextAt: Model.alarmNextAt(a, now) }
@@ -1008,6 +1029,8 @@ Item {
         BorderSurface {
           id: ringCard
           anchors.centerIn: parent
+          LayoutMirroring.enabled: Commons.I18n.rightToLeft
+          LayoutMirroring.childrenInherit: true
           width: Math.min(Style.space(420), parent.width - Style.gapsOut * 4)
           height: ringColumn.implicitHeight + contentTopInset + contentBottomInset
           radius: Style.cornerRadius
@@ -1060,7 +1083,7 @@ Item {
                   textFormat: Text.PlainText
                   width: parent.width
                   horizontalAlignment: Text.AlignHCenter
-                  text: (root.ringing && root.ringing.events.length > 1 ? modelData.icon + "  " + modelData.title + "  ·  " : "") + modelData.subtitle
+                  text: (root.ringing && root.ringing.events.length > 1 ? modelData.icon + "  " + root.ringEventTitle(modelData) + "  ·  " : "") + root.ringEventSubtitle(modelData)
                   color: Qt.darker(ringWindow.fg, 1.4)
                   font.family: ringWindow.fontFamily
                   font.pixelSize: Style.font.body

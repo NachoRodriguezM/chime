@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -27,7 +28,8 @@ BarWidget {
     localOffsetMin: service.localOffsetMin,
     hour12: hour12,
     showNextAlarm: showNextAlarm,
-    dayNames: [0, 1, 2, 3, 4, 5, 6].map(function(day) { return service.dayName(day) })
+    dayNames: [0, 1, 2, 3, 4, 5, 6].map(function(day) { return service.dayName(day) }),
+    zeroDigit: Commons.I18n.zeroDigit
   }) : []
   readonly property bool ringing: !!service && service.ringing !== null
   readonly property bool idle: segments.length === 0 && !ringing

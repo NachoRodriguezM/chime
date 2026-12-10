@@ -8,6 +8,11 @@ const pluralRules = require(path.join(process.env.OMARCHY_PATH || '/usr/share/om
 const languages = fs.readdirSync(path.join(root, 'i18n'))
   .filter(file => file.endsWith('.json') && file !== 'en.json')
   .map(file => file.slice(0, -5))
+const localeRegistry = JSON.parse(fs.readFileSync(path.join(process.env.OMARCHY_PATH || '/usr/share/omarchy', 'default', 'i18n', 'locales.json'), 'utf8'))
+for (const locale of Object.keys(localeRegistry)) {
+  const base = locale.split('-')[0]
+  assert.ok(locale === 'en' || languages.includes(locale) || languages.includes(base), `missing catalog or base-language fallback: ${locale}`)
+}
 for (const language of languages) {
   const translated = catalog(language)
   assert.deepStrictEqual(Object.keys(translated).sort(), Object.keys(en).sort(), `${language}: catalog keys must match English`)
@@ -55,4 +60,4 @@ for (const file of ['Panel.qml', 'Service.qml']) {
     assert.ok(en[match[1]], `${file}: missing English key ${match[1]}`)
   }
 }
-console.log(`ok - ${Object.keys(en).length} translation keys checked`)
+console.log(`ok - ${Object.keys(en).length} translation keys and ${Object.keys(localeRegistry).length} locales checked`)

@@ -96,12 +96,35 @@ function safeId(value) {
 
 // ---- Durations ------------------------------------------------------------
 
+// Accept the digit sets used by supported display languages while keeping
+// saved values and the duration grammar independent of the display locale.
+function asciiDigits(value) {
+  var text = String(value === undefined || value === null ? "" : value)
+  var starts = [0x0660, 0x06f0, 0x0966, 0x09e6, 0x0be6, 0x0de6, 0x0e50]
+  return text.replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0be6-\u0bef\u0de6-\u0def\u0e50-\u0e59]/g, function(ch) {
+    var code = ch.charCodeAt(0)
+    for (var i = 0; i < starts.length; i++) {
+      if (code >= starts[i] && code < starts[i] + 10) return String(code - starts[i])
+    }
+    return ch
+  })
+}
+
+function localizeDigits(value, zeroDigit) {
+  var text = String(value === undefined || value === null ? "" : value)
+  var zero = String(zeroDigit || "0").charCodeAt(0)
+  if (!isFinite(zero) || zero === 48) return text
+  return text.replace(/[0-9]/g, function(digit) { return String.fromCharCode(zero + Number(digit)) })
+}
+
 // "5" is five minutes, the unit people mean when they type a bare number into
 // a kitchen timer. Otherwise: "90s", "1h30m", "1h 30m 10s", "1.5h", "12:30"
 // (m:ss), "1:02:03" (h:mm:ss). Returns milliseconds, or 0 when it is not a
 // duration this function will vouch for.
-function parseDuration(text) {
-  var s = String(text === undefined || text === null ? "" : text).replace(/^\s+|\s+$/g, "").toLowerCase()
+function parseDuration(text, decimal) {
+  var s = asciiDigits(text).replace(/^\s+|\s+$/g, "").toLowerCase()
+  if (decimal === ",") s = s.replace(/(\d),(?=\d)/g, "$1.")
+  else if (decimal === "٫") s = s.replace(/(\d)٫(?=\d)/g, "$1.")
   if (s === "") return 0
   var ms = 0
 
@@ -191,7 +214,7 @@ function relativeTime(fromMs, toMs) {
 // "7:30", "07:30", "730", "7", "7:30 pm", "7pm", "19.30". Null when it is not
 // a time.
 function parseTime(text) {
-  var s = String(text === undefined || text === null ? "" : text).replace(/^\s+|\s+$/g, "").toLowerCase()
+  var s = asciiDigits(text).replace(/^\s+|\s+$/g, "").toLowerCase()
   if (s === "") return null
   var m = s.match(/^(\d{1,2})(?:[:.h]?(\d{2}))?\s*(am|pm|a|p)?$/)
   if (!m) return null
@@ -216,7 +239,7 @@ function parseTime(text) {
 // be an hour, so it reads as "2:5". Trailing a/p/am/pm letters ride along
 // for 12-hour times.
 function maskTime(raw) {
-  var s = String(raw === undefined || raw === null ? "" : raw)
+  var s = asciiDigits(raw)
   var digits = s.replace(/[^0-9]/g, "").slice(0, 4)
   var letters = (s.toLowerCase().match(/[ap]m?\s*$/) || [""])[0].replace(/\s+$/, "")
   var out = ""
@@ -255,6 +278,14 @@ var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 // Monday-first order for the weekday picker, as JS getDay() indices.
 var WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 var WEEK_LETTERS = ["M", "T", "W", "T", "F", "S", "S"]
+
+function weekdayLabel(locale, day, rightToLeft, shortFormat, narrowFormat) {
+  var narrow = locale.standaloneDayName(day, narrowFormat)
+  var shortName = locale.dayName(day, shortFormat)
+  // Some RTL locales provide Latin narrow names despite localized short names.
+  if (rightToLeft && /^[A-Za-z]+$/.test(narrow) && /[^\x00-\x7f]/.test(shortName)) return shortName
+  return narrow || shortName
+}
 
 function normalizeDays(days) {
   var list = []
@@ -709,12 +740,13 @@ var ICON_PLUS = "󰐕"       // nf-md-plus
 // weekday.
 function barSegments(input) {
   var nowMs = Number(input.nowMs) || 0
+  function displayTime(value) { return localizeDigits(value, input.zeroDigit) }
   var segments = []
   var timers = sortTimers(input.timers || [], nowMs)
   for (var i = 0; i < timers.length; i++) {
     var t = timers[i]
     if (t.done) continue
-    var left = formatRemaining(timerRemaining(t, nowMs))
+    var left = displayTime(formatRemaining(timerRemaining(t, nowMs)))
     segments.push({
       kind: "timer",
       id: t.id,
@@ -728,7 +760,7 @@ function barSegments(input) {
 
   var sw = input.stopwatch
   if (sw && (sw.running || stopwatchElapsed(sw, nowMs) > 0)) {
-    var elapsed = formatClock(stopwatchElapsed(sw, nowMs))
+    var elapsed = displayTime(formatClock(stopwatchElapsed(sw, nowMs)))
     segments.push({
       kind: "stopwatch",
       id: "stopwatch",
@@ -745,7 +777,7 @@ function barSegments(input) {
     if (next) {
       var snoozed = Number(next.alarm.snoozedUntil) > nowMs
       var sameDay = localDayKey(next.at) === localDayKey(nowMs)
-      var timeText = formatTimeMs(next.at, input.hour12)
+      var timeText = displayTime(formatTimeMs(next.at, input.hour12))
       segments.push({
         kind: "alarm",
         id: next.alarm.id,
@@ -766,7 +798,7 @@ function barSegments(input) {
     if (!clock.pinned) continue
     var info = offsets[clock.tz]
     if (!info) continue
-    var shown = formatZoneTime(nowMs, info.offsetMin, input.hour12)
+    var shown = displayTime(formatZoneTime(nowMs, info.offsetMin, input.hour12))
     segments.push({
       kind: "clock",
       id: clock.tz,
@@ -947,8 +979,8 @@ if (typeof module !== "undefined") {
     ICON_REPLAY: ICON_REPLAY, ICON_CLOSE: ICON_CLOSE, ICON_PENCIL: ICON_PENCIL, ICON_PLUS: ICON_PLUS,
     plainLabel: plainLabel, pad2: pad2, clampInt: clampInt, toBool: toBool, finiteAt: finiteAt, intField: intField, newId: newId, safeId: safeId,
     parseDuration: parseDuration, formatClock: formatClock, formatRemaining: formatRemaining, humanDuration: humanDuration,
-    relativeTime: relativeTime, parseTime: parseTime, maskTime: maskTime, formatTime: formatTime, formatTimeMs: formatTimeMs,
-    normalizeDays: normalizeDays, daysLabel: daysLabel, toggleDay: toggleDay,
+    relativeTime: relativeTime, parseTime: parseTime, maskTime: maskTime, formatTime: formatTime, formatTimeMs: formatTimeMs, localizeDigits: localizeDigits,
+    normalizeDays: normalizeDays, daysLabel: daysLabel, toggleDay: toggleDay, weekdayLabel: weekdayLabel,
     occurrenceAfter: occurrenceAfter, occurrenceAtOrBefore: occurrenceAtOrBefore, alarmNextAt: alarmNextAt, alarmDue: alarmDue,
     isRepeating: isRepeating, nextAlarm: nextAlarm, alarmSummary: alarmSummary, sortAlarms: sortAlarms,
     newTimer: newTimer, timerRemaining: timerRemaining, timerProgress: timerProgress, pausedTimer: pausedTimer,

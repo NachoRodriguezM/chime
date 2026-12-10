@@ -48,6 +48,23 @@ test("plainLabel strips control characters, brackets and length", () => {
   assert.strictEqual(M.plainLabel("Wake up — gym"), "Wake up — gym")
 })
 
+test("weekday labels use narrow names and preserve localized RTL labels", () => {
+  const locale = {
+    standaloneDayName: (day, format) => day === 0 ? "ح" : "M",
+    dayName: (day, format) => day === 0 ? "الأحد" : "پیر"
+  }
+  assert.strictEqual(M.weekdayLabel(locale, 0, true, 1, 2), "ح")
+  assert.strictEqual(M.weekdayLabel(locale, 1, true, 1, 2), "پیر")
+  assert.strictEqual(M.weekdayLabel(locale, 1, false, 1, 2), "M")
+  assert.strictEqual(M.weekdayLabel({ standaloneDayName: () => "", dayName: () => "Sun" }, 0, false, 1, 2), "Sun")
+})
+
+test("localized digits affect displayed numbers without changing other text", () => {
+  assert.strictEqual(M.localizeDigits("07:30", "۰"), "۰۷:۳۰")
+  assert.strictEqual(M.localizeDigits("05:12", "০"), "০৫:১২")
+  assert.strictEqual(M.localizeDigits("07:30", "0"), "07:30")
+})
+
 test("parseDuration accepts the ways people write a timer", () => {
   assert.strictEqual(M.parseDuration("5"), 5 * MIN)
   assert.strictEqual(M.parseDuration("0.5"), 30 * 1000)
@@ -59,6 +76,10 @@ test("parseDuration accepts the ways people write a timer", () => {
   assert.strictEqual(M.parseDuration("12:30"), 12 * MIN + 30 * 1000)
   assert.strictEqual(M.parseDuration("1:02:03"), HOUR + 2 * MIN + 3 * 1000)
   assert.strictEqual(M.parseDuration("  10 min "), 10 * MIN)
+  assert.strictEqual(M.parseDuration("১:৩০"), 90 * 1000)
+  assert.strictEqual(M.parseDuration("۱٫۵h", "٫"), 90 * MIN)
+  assert.strictEqual(M.parseDuration("1,5h", ","), 90 * MIN)
+  assert.strictEqual(M.parseDuration("1h,30m", ","), 90 * MIN)
 })
 
 test("parseDuration refuses what is not a duration", () => {
@@ -107,6 +128,9 @@ test("parseTime accepts common spellings and refuses nonsense", () => {
   assert.deepStrictEqual(plain(M.parseTime("0:00")), { hour: 0, minute: 0 })
   assert.deepStrictEqual(plain(M.parseTime("23:59")), { hour: 23, minute: 59 })
   assert.deepStrictEqual(plain(M.parseTime("1234")), { hour: 12, minute: 34 })
+  assert.deepStrictEqual(plain(M.parseTime("۰۷:۳۰")), { hour: 7, minute: 30 })
+  assert.deepStrictEqual(plain(M.parseTime("০৭:৩০")), { hour: 7, minute: 30 })
+  assert.strictEqual(M.maskTime("٠٧٣٠"), "07:30")
   for (const bad of ["", "24:00", "7:60", "13pm", "0pm", "x", "7:3", "12345", "7:30:00", null]) {
     assert.strictEqual(M.parseTime(bad), null, JSON.stringify(bad))
   }
@@ -405,6 +429,10 @@ test("bar segments show only what is live, in order", () => {
   assert.strictEqual(segments[3].detail, "Call at 16:45 (in 2 h 45 min)")
   assert.strictEqual(M.barText(segments), M.ICON_TIMER + " 04:00   " + M.ICON_PAUSE + " 10:00   " + M.ICON_STOPWATCH + " 01:23   " + M.ICON_ALARM + " 16:45   " + M.ICON_WORLD + " New York 08:00")
   assert.deepStrictEqual(plain(M.barLines(segments)), [M.ICON_TIMER, "04", "00", M.ICON_PAUSE, "10", "00", M.ICON_STOPWATCH, "01", "23", M.ICON_ALARM, "16", "45", M.ICON_WORLD, "08", "00"])
+  const localized = M.barSegments(Object.assign({}, input, { zeroDigit: "۰" }))
+  assert.strictEqual(localized[0].text, "۰۴:۰۰")
+  assert.strictEqual(localized[4].text, "New York ۰۸:۰۰")
+  assert.deepStrictEqual(plain(M.barLines(localized)).slice(0, 3), [M.ICON_TIMER, "۰۴", "۰۰"])
 
   const quiet = M.barSegments({ nowMs: NOW, timers: [], stopwatch: M.emptyStopwatch(), alarms: [], clocks: [], offsets: {}, localOffsetMin: local })
   assert.strictEqual(quiet.length, 0)

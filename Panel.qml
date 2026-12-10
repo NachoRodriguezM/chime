@@ -76,11 +76,19 @@ Panel {
   ]
 
   function formatStopwatch(ms) {
-    return Model.formatClock(ms, { tenths: true }).replace(".", Commons.I18n.decimal)
+    return displayDigits(Model.formatClock(ms, { tenths: true }).replace(".", Commons.I18n.decimal))
+  }
+
+  function displayDigits(text) {
+    return Model.localizeDigits(text, Commons.I18n.zeroDigit)
   }
 
   function dayName(day) {
     return Qt.locale(Commons.I18n.formatLocale).dayName(day, Locale.ShortFormat)
+  }
+
+  function dayInitial(day) {
+    return Model.weekdayLabel(Qt.locale(Commons.I18n.formatLocale), day, Commons.I18n.rightToLeft, Locale.ShortFormat, Locale.NarrowFormat)
   }
 
   function daysLabel(days) {
@@ -295,7 +303,7 @@ Panel {
 
   function commitCustomTimer() {
     if (!service) return
-    var ms = Model.parseDuration(customField.text)
+    var ms = Model.parseDuration(customField.text, Commons.I18n.decimal)
     if (!ms) {
       timerError = strings.t("ui.try_5_90s_1h30m_or_12_30")
       return
@@ -543,14 +551,25 @@ Panel {
           wrapMode: Text.WordWrap
         }
 
-        ButtonGroup {
-          options: root.tabs
-          value: root.tab
-          focusable: false
-          foreground: root.fg
-          fontFamily: root.fontFamily
-          fontSize: Style.font.bodySmall
-          onChanged: function(value) { root.setTab(value) }
+        Flow {
+          width: parent.width
+          spacing: Style.spacing.md
+
+          Repeater {
+            model: root.tabs
+
+            Button {
+              required property var modelData
+              text: modelData.label
+              iconText: modelData.icon
+              selected: modelData.value === root.tab
+              bordered: true
+              foreground: root.fg
+              fontFamily: root.fontFamily
+              fontSize: Style.font.bodySmall
+              onClicked: root.setTab(modelData.value)
+            }
+          }
         }
 
         PanelSeparator {
@@ -663,12 +682,13 @@ Panel {
                 }
               }
 
-              Row {
+              Flow {
+                width: parent.width
                 spacing: Style.space(4)
 
                 Text {
                   textFormat: Text.PlainText
-                  anchors.verticalCenter: parent.verticalCenter
+                  topPadding: Style.space(6)
                   rightPadding: Style.space(6)
                   text: strings.t("ui.repeat")
                   color: root.faint
@@ -684,7 +704,7 @@ Panel {
                   Button {
                     required property int index
                     readonly property int day: Model.WEEK_ORDER[index]
-                    text: root.dayName(day).charAt(0).toLocaleUpperCase()
+                    text: root.dayInitial(day)
                     bordered: true
                     selected: root.editDays.indexOf(day) !== -1
                     foreground: root.fg
@@ -697,15 +717,16 @@ Panel {
                   }
                 }
 
-                Text {
-                  textFormat: Text.PlainText
-                  anchors.verticalCenter: parent.verticalCenter
-                  leftPadding: Style.space(6)
-                  text: root.daysLabel(root.editDays)
-                  color: root.dim
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.caption
-                }
+              }
+
+              Text {
+                textFormat: Text.PlainText
+                width: parent.width
+                text: root.daysLabel(root.editDays)
+                color: root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                wrapMode: Text.WordWrap
               }
 
               Text {
@@ -720,6 +741,7 @@ Panel {
               }
 
               Row {
+                width: parent.width
                 spacing: Style.space(8)
 
                 Button {
@@ -744,6 +766,7 @@ Panel {
 
           Button {
             visible: root.editingAlarm === ""
+            anchors.left: parent.left
             iconText: Model.ICON_PLUS
             text: strings.t("ui.add_alarm")
             bordered: true
@@ -865,7 +888,7 @@ Panel {
               Button {
                 required property var modelData
                 readonly property int minutes: Number(modelData)
-                text: minutes >= 60 ? (minutes / 60) + " h" : minutes + " min"
+                text: minutes >= 60 ? Commons.I18n.formatNumber(minutes / 60) + " h" : Commons.I18n.formatNumber(minutes) + " min"
                 bordered: true
                 foreground: root.fg
                 fontFamily: root.fontFamily
@@ -1117,7 +1140,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           width: parent.width
-          text: Model.formatTime(arow.modelData.hour, arow.modelData.minute, root.hour12)
+          text: root.displayDigits(Model.formatTime(arow.modelData.hour, arow.modelData.minute, root.hour12))
           color: arow.on ? root.fg : root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.heading
@@ -1289,7 +1312,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           anchors.right: parent.right
-          text: crow.info ? Model.formatZoneTime(root.nowMs, crow.info.offsetMin, root.hour12) : "--:--"
+          text: crow.info ? root.displayDigits(Model.formatZoneTime(root.nowMs, crow.info.offsetMin, root.hour12)) : "--:--"
           color: crow.modelData.pinned ? root.fg : root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.heading
@@ -1353,7 +1376,7 @@ Panel {
     readonly property real progress: Model.timerProgress(modelData, root.nowMs)
     readonly property string status: modelData.done
       ? strings.t("timer.done_at").arg(root.service ? root.service.localizedRelative(root.nowMs, modelData.doneAt) : "")
-      : (modelData.running ? strings.t("timer.ends_at").arg(Model.formatTimeMs(root.nowMs + remaining, root.hour12)) : strings.t("ui.paused"))
+      : (modelData.running ? strings.t("timer.ends_at").arg(root.displayDigits(Model.formatTimeMs(root.nowMs + remaining, root.hour12))) : strings.t("ui.paused"))
 
     hasCursor: isCursor
     foreground: root.fg
@@ -1417,7 +1440,7 @@ Panel {
           anchors.right: timerActions.left
           anchors.rightMargin: Style.space(10)
           anchors.verticalCenter: parent.verticalCenter
-          text: trow.modelData.done ? Model.ICON_DONE : Model.formatRemaining(trow.remaining)
+          text: trow.modelData.done ? Model.ICON_DONE : root.displayDigits(Model.formatRemaining(trow.remaining))
           color: trow.modelData.done ? root.dim : (trow.modelData.running ? root.fg : root.dim)
           font.family: root.fontFamily
           font.pixelSize: Style.font.heading

@@ -15,7 +15,9 @@ This is a fork of [nousd/chime](https://github.com/nousd/chime). The original
 plugin had compatibility issues with Omarchy 4.5 and 4.6, and the upstream
 repository had not been updated to address them when this fork was created.
 This fork updates Chime for the newer Omarchy shell and Qt 6.12, including its
-plugin API, bar placement, and color references.
+plugin API, bar placement, and color references. It also adds translations for
+all 50 Omarchy 4.6 locale codes, locale-aware dates and numbers, and improved
+right-to-left and responsive layouts.
 
 ## Install
 
@@ -27,21 +29,14 @@ The default placement is on the left of the clock. Move it beside the indicators
 
 ## Languages
 
-Chime follows Omarchy's display language and includes Bulgarian, Catalan,
-Chinese (Simplified and Traditional), Croatian, Czech, Danish, Dutch, English,
-Filipino, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian,
-Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese (Portugal and
-Brazil), Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swedish,
-Turkish, Ukrainian, and Vietnamese catalogs.
-Regional variants such as `es-MX` fall back to Spanish; missing translations
-fall back to English. Some city and country descriptions come
-from the system time-zone database and may be in English. Omarchy's manifest
-setting labels are also in English.
+Chime follows Omarchy's display language and covers all 50 locale codes in
+Omarchy 4.6. Regional variants such as `es-MX` can fall back to their base
+language; missing translations fall back to English. The translations have
+not yet been reviewed by native speakers. Some city and country descriptions
+come from the system time-zone database and may be in English. Omarchy's
+manifest setting labels are also in English.
 
-To contribute a language, add an `i18n/<language-code>.json` catalog using
-`i18n/en.json` as the template. Keep placeholders such as `%1` intact, and
-provide the plural forms required for the language. Run `scripts/lint.sh`
-to check the catalogs and the rest of the plugin.
+Changes and corrections are welcome.
 
 ## Use
 
